@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WEBGAMES 포털 - 인디 웹게임 허브</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0c0f17;
+      --panel: #151a26;
+      --panel-2: #1c2333;
+      --text: #f3f6fc;
+      --muted: #9aa6bd;
+      --line: rgba(255, 255, 255, 0.09);
+      --accent: #4f8cff;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .brand-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(79, 140, 255, 0.16);
+      color: #8ab4ff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+    .btn:hover { border-color: rgba(255,255,255,0.25); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-success {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #07130b;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .ad-slot {
+      width: 100%;
+      min-height: 76px;
+      border: 1px dashed rgba(255,255,255,0.18);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.02);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 18px;
+      padding: 10px;
+      text-align: center;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .search-box {
+      min-width: 220px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: var(--panel-2);
+      overflow: hidden;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .rank-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(12, 15, 23, 0.85);
+      border: 1px solid var(--line);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      flex: 1;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px solid var(--line);
+    }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .card-actions .btn {
+      flex: 1;
+      text-align: center;
+    }
+    .admin-panel {
+      margin-top: 28px;
+      background: var(--panel);
+      border: 1px solid rgba(79, 140, 255, 0.35);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .pending-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      margin-bottom: 10px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 18px; }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      font-size: 14px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .status-msg {
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(79, 140, 255, 0.12);
+      border: 1px solid rgba(79, 140, 255, 0.3);
+      font-size: 13px;
+      display: none;
+    }
+    .status-msg.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span>WEBGAMES</span>
+        <span class="brand-badge">PORTAL</span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-primary" id="openSubmitBtn">+ 게임 등록 요청</button>
+        <button class="btn" id="openAuthBtn">관리자 로그인</button>
+        <button class="btn" id="openSettingsBtn" title="Supabase 연결 설정">⚙️ 연결 설정</button>
+      </div>
+    </header>
+
+    <!-- 상단 광고 슬롯 -->
+    <div class="ad-slot" id="topAdSlot">광고 배너 슬롯 (상단) - 추후 광고 코드 연동 영역</div>
+
+    <div class="status-msg" id="statusBanner"></div>
+
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="tab active" data-sort="rank">실시간 순위</button>
+        <button class="tab" data-sort="newest">새로 등록된 게임</button>
+      </div>
+      <input class="search-box" id="searchInput" type="search" placeholder="게임 이름·설명 검색..." />
+    </div>
+
+    <div class="grid" id="gamesGrid"></div>
+
+    <!-- 관리자 승인 영역 (로그인 시 노출) -->
+    <section class="admin-panel" id="adminPanel" style="display: none;">
+      <div class="admin-header">
+        <div>
+          <h3 style="margin:0;">관리자 승인 대기 목록</h3>
+          <small style="color:var(--muted);" id="adminEmailLabel"></small>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" id="openDirectAddBtn">+ 바로 등록(승인됨)</button>
+          <button class="btn btn-danger" id="logoutBtn">로그아웃</button>
+        </div>
+      </div>
+      <div id="pendingList">불러오는 중...</div>
+    </section>
+
+    <!-- 하단 광고 슬롯 -->
+    <div class="ad-slot" id="bottomAdSlot" style="margin-top:24px;">광고 배너 슬롯 (하단) - 추후 광고 코드 연동 영역</div>
+  </div>
+
+  <!-- 유저 등록 요청 / 관리자 직접 등록 모달 -->
+  <div class="modal-backdrop" id="submitModal">
+    <div class="modal">
+      <h3 id="submitModalTitle">게임 등록 요청</h3>
+      <form id="submitGameForm">
+        <div class="field">
+          <label>게임 제목 (최대 80자)</label>
+          <input name="title" maxlength="80" required placeholder="예: 크라운 디폴트" />
+        </div>
+        <div class="field">
+          <label>한줄 소개 (최대 240자)</label>
+          <textarea name="description" rows="2" maxlength="240" required placeholder="게임 특징을 짧게 적어주세요."></textarea>
+        </div>
+        <div class="field">
+          <label>플레이 URL (https://...)</label>
+          <input name="play_url" type="url" required placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label>썸네일 이미지 직접 URL (https://..., 선택)</label>
+          <input name="thumbnail_url" type="url" placeholder="https://..." />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close="submitModal">취소</button>
+          <button type="submit" class="btn btn-primary">제출</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 관리자 로그인 모달 -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h3>관리자 로그인</h3>
+      <form id="authForm">
+        <div class="field">
+          <label>이메일</label>
+          <input name="email" type="email" required placeholder="admin@webgames.com" />
+        </div>
+        <div class="field">
+          <label>비밀번호</label>
+          <input name="password" type="password" required placeholder="비밀번호 입력" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close="authModal">취소</button>
+          <button type="submit" class="btn btn-primary">로그인</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Supabase 설정 모달 -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>Supabase 연결 설정</h3>
+      <form id="settingsForm">
+        <div class="field">
+          <label>Project URL</label>
+          <input name="url" type="url" required placeholder="https://xxxx.supabase.co" />
+        </div>
+        <div class="field">
+          <label>Publishable key (또는 anon public key)</label>
+          <input name="key" type="text" required placeholder="sb_publishable_..." />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close="settingsModal">닫기</button>
+          <button type="submit" class="btn btn-primary">저장 및 재연결</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_URL = "https://srlqsqgryudkcnujisek.supabase.co";
+    const DEFAULT_KEY = "sb_publishable_JKTOMDWCgjEBtT51xUL1Ww_0bypYP6A";
+    const STORAGE_KEY = "wg_portal_supabase_cfg_v1";
+
+    let supabaseClient = null;
+    let currentUser = null;
+    let approvedGames = [];
+    let currentSort = "rank";
+    let directPublishMode = false;
+
+    function getConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return {
+          url: (saved.url || DEFAULT_URL).trim().replace(/\/+$/, ""),
+          key: (saved.key || DEFAULT_KEY).trim()
+        };
+      } catch {
+        return { url: DEFAULT_URL, key: DEFAULT_KEY };
+      }
+    }
+
+    function showBanner(msg, isError = false) {
+      const el = document.getElementById("statusBanner");
+      el.textContent = msg;
+      el.style.borderColor = isError ? "rgba(239,68,68,0.45)" : "rgba(79,140,255,0.35)";
+      el.style.background = isError ? "rgba(239,68,68,0.14)" : "rgba(79,140,255,0.12)";
+      el.classList.add("show");
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function initSupabase() {
+      const cfg = getConfig();
+      supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+      const { data } = await supabaseClient.auth.getSession();
+      currentUser = data?.session?.user || null;
+      updateAuthUI();
+      await loadApprovedGames();
+      if (currentUser) await loadPendingGames();
+    }
+
+    function updateAuthUI() {
+      const authBtn = document.getElementById("openAuthBtn");
+      const adminPanel = document.getElementById("adminPanel");
+      const emailLabel = document.getElementById("adminEmailLabel");
+      if (currentUser) {
+        authBtn.textContent = "관리자 접속중";
+        adminPanel.style.display = "block";
+        emailLabel.textContent = `로그인 계정: ${currentUser.email}`;
+      } else {
+        authBtn.textContent = "관리자 로그인";
+        adminPanel.style.display = "none";
+        emailLabel.textContent = "";
+      }
+    }
+
+    async function loadApprovedGames() {
+      const { data, error } = await supabaseClient
+        .from("portal_games")
+        .select("*")
+        .eq("status", "approved");
+
+      if (error) {
+        showBanner(`게임 목록 불러오기 실패: ${error.message}`, true);
+        return;
+      }
+      approvedGames = data || [];
+      renderGames();
+    }
+
+    function renderGames() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const list = approvedGames
+        .filter((g) => {
+          if (!q) return true;
+          return (g.title || "").toLowerCase().includes(q) || (g.description || "").toLowerCase().includes(q);
+        })
+        .sort((a, b) => {
+          if (currentSort === "newest") {
+            return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+          }
+          return (b.plays || 0) - (a.plays || 0);
+        });
+
+      const grid = document.getElementById("gamesGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="card"><div class="card-body"><p class="desc">표시할 게임이 없습니다.</p></div></div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((game, idx) => {
+        const fallbackThumb = `https://placehold.co/640x360/1c2333/9aa6bd?text=${encodeURIComponent(game.title || "GAME")}`;
+        const thumb = game.thumbnail_url ? escapeHtml(game.thumbnail_url) : fallbackThumb;
+        return `
+          <article class="card">
+            <div class="thumb-wrap">
+              <span class="rank-tag">${currentSort === "rank" ? `#${idx + 1} 인기` : "NEW"}</span>
+              <img src="${thumb}" alt="${escapeHtml(game.title)}" onerror="this.src='${fallbackThumb}'" />
+            </div>
+            <div class="card-body">
+              <h2 class="title">${escapeHtml(game.title)}</h2>
+              <p class="desc">${escapeHtml(game.description || "")}</p>
+              <div class="meta">
+                <span>플레이 ${(game.plays || 0).toLocaleString()}회</span>
+                <span>${game.created_at ? new Date(game.created_at).toLocaleDateString("ko-KR") : ""}</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-primary" onclick="playGame('${game.id}', '${escapeHtml(game.play_url)}')">게임 플레이</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.playGame = async function(id, playUrl) {
+      if (!playUrl) return;
+      window.open(playUrl, "_blank", "noopener,noreferrer");
+      try {
+        await supabaseClient.rpc("increment_portal_game_plays", { game_id: id });
+        await loadApprovedGames();
+      } catch {
+        // RPC 미설정 시에도 플레이 이동은 정상 진행
+      }
+    };
+
+    async function loadPendingGames() {
+      if (!currentUser) return;
+      const { data, error } = await supabaseClient
+        .from("portal_games")
+        .select("*")
+        .eq("status", "pending")
+        .order("created_at", { ascending: false });
+
+      const container = document.getElementById("pendingList");
+      if (error) {
+        container.innerHTML = `<p style="color:#fca5a5;">대기 목록 조회 실패: ${escapeHtml(error.message)}</p>`;
+        return;
+      }
+      if (!data || !data.length) {
+        container.innerHTML = `<p style="color:var(--muted);">승인 대기 중인 요청이 없습니다.</p>`;
+        return;
+      }
+
+      container.innerHTML = data.map((item) => `
+        <div class="pending-item">
+          <div>
+            <strong>${escapeHtml(item.title)}</strong>
+            <div style="font-size:13px; color:var(--muted);">${escapeHtml(item.description || "")}</div>
+            <div style="font-size:12px; color:#8ab4ff;">${escapeHtml(item.play_url)}</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-success" onclick="approveGame('${item.id}')">승인</button>
+            <button class="btn btn-danger" onclick="deleteGame('${item.id}')">삭제</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.approveGame = async function(id) {
+      const { error } = await supabaseClient
+        .from("portal_games")
+        .update({ status: "approved" })
+        .eq("id", id);
+      if (error) return showBanner(`승인 실패: ${error.message}`, true);
+      showBanner("게임이 승인되어 메인 목록에 반영되었습니다.");
+      await Promise.all([loadApprovedGames(), loadPendingGames()]);
+    };
+
+    window.deleteGame = async function(id) {
+      const { error } = await supabaseClient
+        .from("portal_games")
+        .delete()
+        .eq("id", id);
+      if (error) return showBanner(`삭제 실패: ${error.message}`, true);
+      showBanner("항목이 삭제되었습니다.");
+      await Promise.all([loadApprovedGames(), loadPendingGames()]);
+    };
+
+    // 모달 제어
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.close).classList.remove("open");
+      });
+    });
+
+    document.getElementById("openSubmitBtn").addEventListener("click", () => {
+      directPublishMode = false;
+      document.getElementById("submitModalTitle").textContent = "게임 등록 요청";
+      document.getElementById("submitModal").classList.add("open");
+    });
+
+    document.getElementById("openDirectAddBtn").addEventListener("click", () => {
+      directPublishMode = true;
+      document.getElementById("submitModalTitle").textContent = "새 게임 바로 등록 (승인됨)";
+      document.getElementById("submitModal").classList.add("open");
+    });
+
+    document.getElementById("openAuthBtn").addEventListener("click", () => {
+      document.getElementById("authModal").classList.add("open");
+    });
+
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      const cfg = getConfig();
+      const form = document.getElementById("settingsForm");
+      form.url.value = cfg.url;
+      form.key.value = cfg.key;
+      document.getElementById("settingsModal").classList.add("open");
+    });
+
+    document.getElementById("submitGameForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = {
+        title: String(fd.get("title") || "").trim().slice(0, 80),
+        description: String(fd.get("description") || "").trim().slice(0, 240),
+        play_url: String(fd.get("play_url") || "").trim(),
+        thumbnail_url: String(fd.get("thumbnail_url") || "").trim() || null,
+        status: (directPublishMode && currentUser) ? "approved" : "pending",
+        plays: 0
+      };
+
+      const { error } = await supabaseClient.from("portal_games").insert([payload]);
+      if (error) return showBanner(`등록 실패: ${error.message}`, true);
+
+      e.target.reset();
+      document.getElementById("submitModal").classList.remove("open");
+      if (payload.status === "approved") {
+        showBanner("새 게임이 바로 등록되었습니다.");
+        await loadApprovedGames();
+      } else {
+        showBanner("등록 요청이 접수되었습니다. 관리자 승인 후 메인에 노출됩니다.");
+        if (currentUser) await loadPendingGames();
+      }
+    });
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: String(fd.get("email") || "").trim(),
+        password: String(fd.get("password") || "")
+      });
+      if (error) return showBanner(`로그인 실패: ${error.message}`, true);
+
+      currentUser = data.user;
+      updateAuthUI();
+      document.getElementById("authModal").classList.remove("open");
+      showBanner("관리자로 로그인했습니다.");
+      await loadPendingGames();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
+      currentUser = null;
+      updateAuthUI();
+      showBanner("로그아웃되었습니다.");
+    });
+
+    document.getElementById("settingsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        url: String(fd.get("url") || "").trim(),
+        key: String(fd.get("key") || "").trim()
+      }));
+      document.getElementById("settingsModal").classList.remove("open");
+      showBanner("Supabase 설정을 저장하고 다시 연결합니다.");
+      await initSupabase();
+    });
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentSort = tab.dataset.sort;
+        renderGames();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderGames);
+
+    initSupabase();
+  </script>
+</body>
+</html>
