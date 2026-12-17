@@ -15,6 +15,7 @@
       --line: rgba(255, 255, 255, 0.09);
       --accent: #4f8cff;
       --accent-2: #22c55e;
+      --kakao: #fee500;
       --danger: #ef4444;
       --warn: #f59e0b;
     }
@@ -78,6 +79,10 @@
       font-size: 14px;
       font-weight: 600;
       transition: 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
     .btn:hover { border-color: rgba(255,255,255,0.25); }
     .btn-primary {
@@ -85,6 +90,13 @@
       border-color: var(--accent);
       color: #fff;
     }
+    .btn-kakao {
+      background: var(--kakao);
+      border-color: var(--kakao);
+      color: #191600;
+      font-weight: 700;
+    }
+    .btn-kakao:hover { filter: brightness(0.95); }
     .btn-success {
       background: var(--accent-2);
       border-color: var(--accent-2);
@@ -257,6 +269,25 @@
       border: 1px solid var(--line);
       margin-bottom: 10px;
     }
+    .community-bar {
+      margin-top: 24px;
+      padding: 14px 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .community-bar small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -318,6 +349,7 @@
         <span class="brand-badge">PORTAL</span>
       </div>
       <div class="nav-actions">
+        <a class="btn btn-kakao" href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">💬 오픈채팅</a>
         <button class="btn btn-primary" id="openSubmitBtn">+ 게임 등록 요청</button>
         <button class="btn" id="openAuthBtn">관리자 로그인</button>
         <button class="btn" id="openSettingsBtn" title="Supabase 연결 설정">⚙️ 연결 설정</button>
@@ -354,8 +386,17 @@
       <div id="pendingList">불러오는 중...</div>
     </section>
 
+    <!-- 오픈채팅 커뮤니티 안내 배너 -->
+    <div class="community-bar">
+      <div>
+        <strong>💬 WEBGAMES 오픈채팅방 (웹 무료 게임 1)</strong>
+        <small>플레이 후기, 버그 제보, 신작 소식 및 게임 제작자 소통방</small>
+      </div>
+      <a class="btn btn-kakao" href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">오픈채팅 입장하기</a>
+    </div>
+
     <!-- 하단 광고 슬롯 -->
-    <div class="ad-slot" id="bottomAdSlot" style="margin-top:24px;">광고 배너 슬롯 (하단) - 추후 광고 코드 연동 영역</div>
+    <div class="ad-slot" id="bottomAdSlot" style="margin-top:18px;">광고 배너 슬롯 (하단) - 추후 광고 코드 연동 영역</div>
   </div>
 
   <!-- 유저 등록 요청 / 관리자 직접 등록 / 기존 게임 수정 모달 -->
