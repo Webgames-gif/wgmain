@@ -90,6 +90,11 @@
       border-color: var(--accent-2);
       color: #07130b;
     }
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
     .btn-danger {
       background: rgba(239, 68, 68, 0.16);
       border-color: rgba(239, 68, 68, 0.4);
@@ -213,10 +218,17 @@
       display: flex;
       gap: 8px;
       margin-top: 4px;
+      flex-wrap: wrap;
     }
-    .card-actions .btn {
+    .card-actions .btn-play {
+      flex: 1 1 100%;
+      text-align: center;
+    }
+    .card-actions .btn-admin {
       flex: 1;
       text-align: center;
+      padding: 7px 10px;
+      font-size: 13px;
     }
     .admin-panel {
       margin-top: 28px;
@@ -346,7 +358,7 @@
     <div class="ad-slot" id="bottomAdSlot" style="margin-top:24px;">광고 배너 슬롯 (하단) - 추후 광고 코드 연동 영역</div>
   </div>
 
-  <!-- 유저 등록 요청 / 관리자 직접 등록 모달 -->
+  <!-- 유저 등록 요청 / 관리자 직접 등록 / 기존 게임 수정 모달 -->
   <div class="modal-backdrop" id="submitModal">
     <div class="modal">
       <h3 id="submitModalTitle">게임 등록 요청</h3>
@@ -369,7 +381,7 @@
         </div>
         <div class="modal-actions">
           <button type="button" class="btn" data-close="submitModal">취소</button>
-          <button type="submit" class="btn btn-primary">제출</button>
+          <button type="submit" class="btn btn-primary" id="submitModalSaveBtn">제출</button>
         </div>
       </form>
     </div>
@@ -427,6 +439,7 @@
     let approvedGames = [];
     let currentSort = "rank";
     let directPublishMode = false;
+    let editingGameId = null;
 
     function getConfig() {
       try {
@@ -479,6 +492,7 @@
         adminPanel.style.display = "none";
         emailLabel.textContent = "";
       }
+      renderGames();
     }
 
     async function loadApprovedGames() {
@@ -518,6 +532,12 @@
       grid.innerHTML = list.map((game, idx) => {
         const fallbackThumb = `https://placehold.co/640x360/1c2333/9aa6bd?text=${encodeURIComponent(game.title || "GAME")}`;
         const thumb = game.thumbnail_url ? escapeHtml(game.thumbnail_url) : fallbackThumb;
+        const adminControls = currentUser
+          ? `
+            <button class="btn btn-warn btn-admin" onclick="openEditGame('${game.id}')">수정</button>
+            <button class="btn btn-danger btn-admin" onclick="confirmDeleteGame('${game.id}', '${escapeHtml(game.title)}')">삭제</button>
+          `
+          : "";
         return `
           <article class="card">
             <div class="thumb-wrap">
@@ -532,7 +552,8 @@
                 <span>${game.created_at ? new Date(game.created_at).toLocaleDateString("ko-KR") : ""}</span>
               </div>
               <div class="card-actions">
-                <button class="btn btn-primary" onclick="playGame('${game.id}', '${escapeHtml(game.play_url)}')">게임 플레이</button>
+                <button class="btn btn-primary btn-play" onclick="playGame('${game.id}', '${escapeHtml(game.play_url)}')">게임 플레이</button>
+                ${adminControls}
               </div>
             </div>
           </article>
@@ -549,6 +570,26 @@
       } catch {
         // RPC 미설정 시에도 플레이 이동은 정상 진행
       }
+    };
+
+    window.openEditGame = function(id) {
+      const game = approvedGames.find((g) => String(g.id) === String(id));
+      if (!game) return;
+      editingGameId = game.id;
+      directPublishMode = false;
+      const form = document.getElementById("submitGameForm");
+      form.title.value = game.title || "";
+      form.description.value = game.description || "";
+      form.play_url.value = game.play_url || "";
+      form.thumbnail_url.value = game.thumbnail_url || "";
+      document.getElementById("submitModalTitle").textContent = "게임 정보 수정";
+      document.getElementById("submitModalSaveBtn").textContent = "수정 저장";
+      document.getElementById("submitModal").classList.add("open");
+    };
+
+    window.confirmDeleteGame = async function(id, title) {
+      if (!confirm(`"${title}" 게임을 삭제할까요?`)) return;
+      await window.deleteGame(id);
     };
 
     async function loadPendingGames() {
@@ -612,14 +653,20 @@
     });
 
     document.getElementById("openSubmitBtn").addEventListener("click", () => {
+      editingGameId = null;
       directPublishMode = false;
+      document.getElementById("submitGameForm").reset();
       document.getElementById("submitModalTitle").textContent = "게임 등록 요청";
+      document.getElementById("submitModalSaveBtn").textContent = "제출";
       document.getElementById("submitModal").classList.add("open");
     });
 
     document.getElementById("openDirectAddBtn").addEventListener("click", () => {
+      editingGameId = null;
       directPublishMode = true;
+      document.getElementById("submitGameForm").reset();
       document.getElementById("submitModalTitle").textContent = "새 게임 바로 등록 (승인됨)";
+      document.getElementById("submitModalSaveBtn").textContent = "바로 등록";
       document.getElementById("submitModal").classList.add("open");
     });
 
@@ -638,11 +685,30 @@
     document.getElementById("submitGameForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const payload = {
+      const baseData = {
         title: String(fd.get("title") || "").trim().slice(0, 80),
         description: String(fd.get("description") || "").trim().slice(0, 240),
         play_url: String(fd.get("play_url") || "").trim(),
-        thumbnail_url: String(fd.get("thumbnail_url") || "").trim() || null,
+        thumbnail_url: String(fd.get("thumbnail_url") || "").trim() || null
+      };
+
+      if (editingGameId) {
+        const { error } = await supabaseClient
+          .from("portal_games")
+          .update(baseData)
+          .eq("id", editingGameId);
+        if (error) return showBanner(`수정 실패: ${error.message}`, true);
+
+        editingGameId = null;
+        e.target.reset();
+        document.getElementById("submitModal").classList.remove("open");
+        showBanner("게임 정보가 수정되었습니다.");
+        await loadApprovedGames();
+        return;
+      }
+
+      const payload = {
+        ...baseData,
         status: (directPublishMode && currentUser) ? "approved" : "pending",
         plays: 0
       };
