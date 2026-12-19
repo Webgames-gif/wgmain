@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 오락실 v1.3.0 -->
+<!-- 오락실 v1.4.0 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -497,6 +497,73 @@
       font-size: 14px;
     }
 
+    .lang-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 28px 8px 12px;
+      min-height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lang-select:hover, .lang-select:focus {
+      outline: none;
+      border-color: var(--line-strong);
+      background: var(--panel-hover);
+    }
+
+    .lang-caret {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* 구글 자동번역 기본 상단 바/툴팁 숨김 */
+    .goog-te-banner-frame.skiptranslate,
+    iframe.goog-te-banner-frame,
+    iframe.skiptranslate,
+    .VIpgJd-ZVi9od-ORHb-OEVmcd,
+    .VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+    #goog-gt-tt,
+    .goog-te-balloon-frame,
+    .goog-tooltip {
+      display: none !important;
+      visibility: hidden !important;
+    }
+
+    body {
+      top: 0 !important;
+      position: static !important;
+    }
+
+    .goog-text-highlight {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    #google_translate_element {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
     .genre-bar {
       display: flex;
       gap: 7px;
@@ -817,14 +884,32 @@
   </style>
 </head>
 <body>
+  <div id="google_translate_element" aria-hidden="true"></div>
   <div class="wrap">
     <header>
       <div class="brand">
-        <span class="brand-icon" aria-hidden="true">🕹️</span>
+        <span class="brand-icon notranslate" aria-hidden="true">🕹️</span>
         <span>오락실</span>
       </div>
       <nav class="nav-actions" aria-label="주요 메뉴">
-        <button type="button" class="btn" id="shareSiteBtn" title="사이트 링크 공유">🔗 공유</button>
+        <div class="lang-wrap notranslate" title="언어 / Language">
+          <select class="lang-select" id="langSwitcher" aria-label="언어 선택">
+            <option value="ko">🌐 한국어</option>
+            <option value="en">🌐 English</option>
+            <option value="ja">🌐 日本語</option>
+            <option value="zh-CN">🌐 中文</option>
+            <option value="es">🌐 Español</option>
+            <option value="fr">🌐 Français</option>
+            <option value="de">🌐 Deutsch</option>
+            <option value="pt">🌐 Português</option>
+            <option value="vi">🌐 Tiếng Việt</option>
+            <option value="th">🌐 ไทย</option>
+            <option value="id">🌐 Indonesia</option>
+            <option value="ru">🌐 Русский</option>
+          </select>
+          <span class="lang-caret" aria-hidden="true">▼</span>
+        </div>
+        <button type="button" class="btn" id="shareSiteBtn" title="사이트 링크 공유"><span class="notranslate">🔗</span> 공유</button>
         <a class="btn btn-kakao" href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">💬 오픈채팅</a>
         <button type="button" class="btn btn-primary" id="openSubmitBtn">+ 게임 등록 요청</button>
         <button type="button" class="btn" id="openAuthBtn">관리자 로그인</button>
@@ -893,7 +978,7 @@
       <div class="footer-links">
         <a href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">문의 · 버그 제보 (오픈채팅)</a>
         <span>© 2026 오락실</span>
-        <span id="appVersionLabel" style="opacity:0.65;">v1.3.0</span>
+        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v1.4.0</span>
       </div>
     </div>
   </footer>
@@ -985,7 +1070,7 @@
 
   <script>
     // 운영 설정
-    const PORTAL_VERSION = "v1.3.0";
+    const PORTAL_VERSION = "v1.4.0";
     const SUPABASE_URL = "https://srlqsqgryudkcnujisek.supabase.co";
     const SUPABASE_KEY = "sb_publishable_JKTOMDWCgjEBtT51xUL1Ww_0bypYP6A";
     const SHOW_AD_SLOTS = false; // 광고 코드를 붙인 뒤 true로 변경하세요.
@@ -1444,7 +1529,7 @@
                   <button type="button" class="btn btn-like ${isLiked ? "liked" : ""}" data-action="like" data-id="${escapeHtml(game.id)}" aria-pressed="${isLiked}" title="${isLiked ? "추천 취소" : "이 게임 추천"}">
                     ${isLiked ? "♥" : "♡"} ${likesCount.toLocaleString()}
                   </button>
-                  <button type="button" class="btn btn-icon" data-action="share" data-id="${escapeHtml(game.id)}" aria-label="게임 링크 공유" title="게임 링크 공유">🔗</button>
+                  <button type="button" class="btn btn-icon notranslate" data-action="share" data-id="${escapeHtml(game.id)}" aria-label="게임 링크 공유" title="게임 링크 공유">🔗</button>
                 </div>
                 ${adminControls}
               </div>
@@ -1910,6 +1995,86 @@
     document.getElementById("searchInput").addEventListener("input", renderGames);
 
     initSupabase();
+
+    // 구글 자동번역 연동
+    const LANG_PREF_KEY = "wg_portal_lang_pref_v1";
+    const SUPPORTED_LANGS = ["ko", "en", "ja", "zh-CN", "es", "fr", "de", "pt", "vi", "th", "id", "ru"];
+
+    function detectPreferredLang() {
+      try {
+        const saved = localStorage.getItem(LANG_PREF_KEY);
+        if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+      } catch {}
+      const nav = (navigator.language || "ko").toLowerCase();
+      if (nav.startsWith("ko")) return "ko";
+      if (nav.startsWith("zh")) return "zh-CN";
+      const base = nav.split("-")[0];
+      return SUPPORTED_LANGS.includes(base) ? base : "en";
+    }
+
+    function setGoogTransCookie(lang) {
+      const value = lang === "ko" ? "/ko/ko" : `/ko/${lang}`;
+      const expires = lang === "ko" ? "expires=Thu, 01 Jan 1970 00:00:00 GMT;" : "";
+      document.cookie = `googtrans=${value}; path=/; ${expires}`;
+      const host = location.hostname;
+      if (host && host.includes(".")) {
+        document.cookie = `googtrans=${value}; path=/; domain=.${host}; ${expires}`;
+      }
+    }
+
+    function applyGoogleTranslate(lang, retry = 0) {
+      const combo = document.querySelector(".goog-te-combo");
+      if (!combo) {
+        if (retry < 20) {
+          setTimeout(() => applyGoogleTranslate(lang, retry + 1), 250);
+        }
+        return;
+      }
+      if (combo.value === lang) return;
+      combo.value = lang;
+      combo.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    const langSwitcher = document.getElementById("langSwitcher");
+    const initialLang = detectPreferredLang();
+    if (langSwitcher) {
+      langSwitcher.value = initialLang;
+      langSwitcher.addEventListener("change", (e) => {
+        const target = e.target.value;
+        try {
+          localStorage.setItem(LANG_PREF_KEY, target);
+        } catch {}
+        setGoogTransCookie(target);
+        if (target === "ko") {
+          location.reload();
+          return;
+        }
+        applyGoogleTranslate(target);
+      });
+    }
+
+    if (initialLang !== "ko") {
+      setGoogTransCookie(initialLang);
+    }
+
+    window.googleTranslateElementInit = function () {
+      try {
+        new window.google.translate.TranslateElement(
+          {
+            pageLanguage: "ko",
+            includedLanguages: SUPPORTED_LANGS.join(","),
+            autoDisplay: false
+          },
+          "google_translate_element"
+        );
+        if (initialLang !== "ko") {
+          applyGoogleTranslate(initialLang);
+        }
+      } catch {
+        // 번역 위젯 로드 실패 시에도 기본 한국어 화면 유지
+      }
+    };
   </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
 </body>
 </html>
