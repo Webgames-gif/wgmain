@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 오락실 v1.4.0 -->
+<!-- 오락실 v1.5.0 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>오락실 - 무료 인디 웹게임 허브</title>
   <meta name="description" content="설치 없이 브라우저에서 바로 즐기는 인디 무료 웹게임 포털" />
   <meta name="theme-color" content="#0b0f19" />
@@ -873,6 +873,124 @@
       margin-top: 16px;
     }
 
+    /* 전체화면 인페이지 게임 플레이어 */
+    body.playing {
+      overflow: hidden;
+    }
+
+    .player-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      background: #000;
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .player-overlay.open {
+      display: flex;
+    }
+
+    .player-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 44px;
+      padding: 0 10px;
+      background: rgba(11, 15, 25, 0.94);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .player-overlay.bar-hidden .player-bar {
+      display: none;
+    }
+
+    .player-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .player-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .player-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .player-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .player-btn-back {
+      background: rgba(79, 140, 255, 0.22);
+      border-color: rgba(79, 140, 255, 0.45);
+      color: #dbeafe;
+    }
+
+    .player-restore-btn {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 8px);
+      left: 8px;
+      z-index: 210;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(11, 15, 25, 0.72);
+      backdrop-filter: blur(6px);
+      color: #f8fafc;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .player-overlay.open.bar-hidden .player-restore-btn {
+      display: inline-flex;
+    }
+
+    .player-frame {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+      display: block;
+    }
+
     @media (max-width: 600px) {
       .wrap { padding: 14px 12px 36px; }
       header { padding: 12px 14px; }
@@ -978,7 +1096,7 @@
       <div class="footer-links">
         <a href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">문의 · 버그 제보 (오픈채팅)</a>
         <span>© 2026 오락실</span>
-        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v1.4.0</span>
+        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v1.5.0</span>
       </div>
     </div>
   </footer>
@@ -1068,9 +1186,30 @@
     </div>
   </div>
 
+  <!-- 전체화면 인페이지 게임 플레이어 -->
+  <div class="player-overlay" id="playerOverlay" role="dialog" aria-modal="true" aria-label="게임 플레이어">
+    <div class="player-bar">
+      <button type="button" class="player-btn player-btn-back" id="playerCloseBtn">← 돌아가기</button>
+      <div class="player-title" id="playerTitle">게임</div>
+      <div class="player-actions">
+        <button type="button" class="player-btn notranslate" id="playerFullscreenBtn" title="전체화면 전환">⛶ 전체화면</button>
+        <a class="player-btn notranslate" id="playerNewTabLink" href="https://wgmain.vercel.app" target="_blank" rel="noopener noreferrer" title="새 창으로 열기">↗</a>
+        <button type="button" class="player-btn notranslate" id="playerHideBarBtn" title="상단 바 숨기기">▲</button>
+      </div>
+    </div>
+    <button type="button" class="player-restore-btn" id="playerRestoreBtn">☰ 메뉴</button>
+    <iframe
+      class="player-frame"
+      id="playerFrame"
+      title="오락실 게임 플레이어"
+      allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write; accelerometer; gyroscope"
+      allowfullscreen
+    ></iframe>
+  </div>
+
   <script>
     // 운영 설정
-    const PORTAL_VERSION = "v1.4.0";
+    const PORTAL_VERSION = "v1.5.0";
     const SUPABASE_URL = "https://srlqsqgryudkcnujisek.supabase.co";
     const SUPABASE_KEY = "sb_publishable_JKTOMDWCgjEBtT51xUL1Ww_0bypYP6A";
     const SHOW_AD_SLOTS = false; // 광고 코드를 붙인 뒤 true로 변경하세요.
@@ -1547,6 +1686,91 @@
       });
     }
 
+    function isFullscreenActive() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function updateFullscreenBtn() {
+      const btn = document.getElementById("playerFullscreenBtn");
+      if (!btn) return;
+      btn.textContent = isFullscreenActive() ? "⊠ 축소" : "⛶ 전체화면";
+    }
+
+    function requestOverlayFullscreen(overlay) {
+      const req = overlay.requestFullscreen || overlay.webkitRequestFullscreen;
+      if (typeof req === "function") {
+        try {
+          const result = req.call(overlay);
+          if (result && typeof result.catch === "function") {
+            result.catch(() => {});
+          }
+        } catch {
+          // iOS 등 미지원 환경은 인페이지 꽉 찬 화면으로 유지
+        }
+      }
+    }
+
+    function exitAnyFullscreen() {
+      if (!isFullscreenActive()) return;
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (typeof exit === "function") {
+        try {
+          const result = exit.call(document);
+          if (result && typeof result.catch === "function") {
+            result.catch(() => {});
+          }
+        } catch {}
+      }
+    }
+
+    function openGamePlayer(game, playUrl) {
+      const overlay = document.getElementById("playerOverlay");
+      const frame = document.getElementById("playerFrame");
+      const titleEl = document.getElementById("playerTitle");
+      const newTabLink = document.getElementById("playerNewTabLink");
+      if (!overlay || !frame) {
+        window.open(playUrl, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      titleEl.textContent = game?.title || "게임";
+      newTabLink.href = playUrl;
+      frame.src = playUrl;
+      overlay.classList.remove("bar-hidden");
+      overlay.classList.add("open");
+      document.body.classList.add("playing");
+      requestOverlayFullscreen(overlay);
+      updateFullscreenBtn();
+    }
+
+    function closeGamePlayer() {
+      const overlay = document.getElementById("playerOverlay");
+      const frame = document.getElementById("playerFrame");
+      if (!overlay || !frame) return;
+      exitAnyFullscreen();
+      overlay.classList.remove("open", "bar-hidden");
+      document.body.classList.remove("playing");
+      frame.src = "about:blank";
+    }
+
+    document.getElementById("playerCloseBtn").addEventListener("click", closeGamePlayer);
+    document.getElementById("playerFullscreenBtn").addEventListener("click", () => {
+      const overlay = document.getElementById("playerOverlay");
+      if (isFullscreenActive()) {
+        exitAnyFullscreen();
+      } else {
+        requestOverlayFullscreen(overlay);
+      }
+    });
+    document.getElementById("playerHideBarBtn").addEventListener("click", () => {
+      document.getElementById("playerOverlay").classList.add("bar-hidden");
+    });
+    document.getElementById("playerRestoreBtn").addEventListener("click", () => {
+      document.getElementById("playerOverlay").classList.remove("bar-hidden");
+    });
+    document.addEventListener("fullscreenchange", updateFullscreenBtn);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenBtn);
+
     async function handlePlayGame(id) {
       const game = approvedGames.find((g) => String(g.id) === String(id));
       if (!game) return;
@@ -1556,7 +1780,7 @@
         return;
       }
 
-      window.open(playUrl, "_blank", "noopener,noreferrer");
+      openGamePlayer(game, playUrl);
 
       // 10분 내 동일 게임 중복 클릭 시 플레이 횟수 증가 생략
       if (!canCountPlay(game.id)) return;
@@ -1785,6 +2009,11 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        const player = document.getElementById("playerOverlay");
+        if (player && player.classList.contains("open")) {
+          closeGamePlayer();
+          return;
+        }
         document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
       }
     });
