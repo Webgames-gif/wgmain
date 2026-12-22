@@ -22,5 +22,12 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://wgmain.vercel.app/manifest.json"
+    }
   ]
 }

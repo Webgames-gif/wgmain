@@ -1,4 +1,4 @@
-const CACHE_NAME = "oraksil-pwa-v5";
+const CACHE_NAME = "oraksil-pwa-v10";
 const STATIC_ASSETS = ["/manifest.json", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {
