@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 오락실 v1.6.0 -->
+<!-- 오락실 v1.6.1 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -929,7 +929,7 @@
           </select>
           <span class="lang-caret" aria-hidden="true">▼</span>
         </div>
-        <button type="button" class="btn btn-success" id="installAppBtn" style="display:none;" title="앱으로 설치"><span class="notranslate">📲</span> 앱 설치</button>
+        <button type="button" class="btn btn-success" id="installAppBtn" title="앱으로 설치"><span class="notranslate">📲</span> 앱 설치</button>
         <button type="button" class="btn" id="shareSiteBtn" title="사이트 링크 공유"><span class="notranslate">🔗</span> 공유</button>
         <a class="btn btn-kakao" href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">💬 오픈채팅</a>
         <button type="button" class="btn btn-primary" id="openSubmitBtn">+ 게임 등록 요청</button>
@@ -999,7 +999,7 @@
       <div class="footer-links">
         <a href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">문의 · 버그 제보 (오픈채팅)</a>
         <span>© 2026 오락실</span>
-        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v1.6.0</span>
+        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v1.6.1</span>
       </div>
     </div>
   </footer>
@@ -1094,9 +1094,29 @@
     </div>
   </div>
 
+  <!-- 앱 설치 안내 모달 -->
+  <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal">
+      <h3 id="installModalTitle">📲 오락실 앱으로 설치하기</h3>
+      <p class="modal-desc">홈 화면에 추가하면 주소창 없이 앱처럼 빠르고 넓게 즐길 수 있어요.</p>
+      <div class="field" style="background:var(--panel-2); border:1px solid var(--line); border-radius:10px; padding:12px;">
+        <strong style="display:block; margin-bottom:4px;">안드로이드 (Chrome)</strong>
+        <span style="font-size:13px; color:var(--muted);">오른쪽 위 <strong>⋮ 메뉴</strong> → <strong>앱 설치</strong> 또는 <strong>홈 화면에 추가</strong>를 누르세요.</span>
+      </div>
+      <div class="field" style="background:var(--panel-2); border:1px solid var(--line); border-radius:10px; padding:12px;">
+        <strong style="display:block; margin-bottom:4px;">아이폰 (Safari)</strong>
+        <span style="font-size:13px; color:var(--muted);">화면 아래 <strong>공유 버튼(□↑)</strong> → <strong>홈 화면에 추가</strong>를 누르세요.</span>
+      </div>
+      <p class="field-hint" style="margin-top:6px;">카카오톡 안에서 열렸다면 오른쪽 아래 메뉴에서 <strong>다른 브라우저로 열기</strong> 후 진행하시면 됩니다.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" data-close="installModal">확인</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // 운영 설정
-    const PORTAL_VERSION = "v1.6.0";
+    const PORTAL_VERSION = "v1.6.1";
     const SUPABASE_URL = "https://srlqsqgryudkcnujisek.supabase.co";
     const SUPABASE_KEY = "sb_publishable_JKTOMDWCgjEBtT51xUL1Ww_0bypYP6A";
     const SHOW_AD_SLOTS = false; // 광고 코드를 붙인 뒤 true로 변경하세요.
@@ -2084,25 +2104,38 @@
 
     let deferredInstallPrompt = null;
     const installAppBtn = document.getElementById("installAppBtn");
+    const isStandaloneApp =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+
+    if (isStandaloneApp && installAppBtn) {
+      installAppBtn.style.display = "none";
+    }
+
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      if (installAppBtn) installAppBtn.style.display = "inline-flex";
+      if (installAppBtn && !isStandaloneApp) installAppBtn.style.display = "inline-flex";
     });
+
     if (installAppBtn) {
       installAppBtn.addEventListener("click", async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        try {
-          const { outcome } = await deferredInstallPrompt.userChoice;
-          if (outcome === "accepted") {
-            showBanner("오락실 앱이 설치되었습니다!", "success");
-          }
-        } catch {}
-        deferredInstallPrompt = null;
-        installAppBtn.style.display = "none";
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          try {
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === "accepted") {
+              showBanner("오락실 앱이 설치되었습니다!", "success");
+              installAppBtn.style.display = "none";
+            }
+          } catch {}
+          deferredInstallPrompt = null;
+          return;
+        }
+        openModal("installModal");
       });
     }
+
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
       if (installAppBtn) installAppBtn.style.display = "none";
