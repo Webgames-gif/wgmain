@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 오락실 v1.6.2 -->
+<!-- 오락실 v1.6.4 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -761,6 +761,36 @@
       margin-bottom: 10px;
     }
 
+    .pending-thumb {
+      width: 144px;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .pending-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 4px 0 6px;
+    }
+
+    .pending-url a {
+      color: #8ab4ff;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    @media (max-width: 520px) {
+      .pending-thumb {
+        width: 100%;
+      }
+    }
+
     .pending-item:last-child { margin-bottom: 0; }
 
     .pending-url {
@@ -999,7 +1029,7 @@
       <div class="footer-links">
         <a href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">문의 · 버그 제보 (오픈채팅)</a>
         <span>© 2026 오락실</span>
-        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v1.6.2</span>
+        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v1.6.4</span>
       </div>
     </div>
   </footer>
@@ -1116,7 +1146,7 @@
 
   <script>
     // 운영 설정
-    const PORTAL_VERSION = "v1.6.2";
+    const PORTAL_VERSION = "v1.6.4";
     const SUPABASE_URL = "https://srlqsqgryudkcnujisek.supabase.co";
     const SUPABASE_KEY = "sb_publishable_JKTOMDWCgjEBtT51xUL1Ww_0bypYP6A";
     const SHOW_AD_SLOTS = false; // 광고 코드를 붙인 뒤 true로 변경하세요.
@@ -1747,20 +1777,34 @@
         }
 
         container.innerHTML = pendingGames.map((item) => {
+          const fallbackThumb = makeFallbackThumb(item.title || "GAME");
+          const safeThumb = safeHttpUrl(item.thumbnail_url);
+          const thumbSrc = safeThumb ? escapeHtml(safeThumb) : fallbackThumb;
+          const safePlay = safeHttpUrl(item.play_url);
+          const genre = getGameGenre(item);
+          const device = getDeviceMeta(item);
           const contact = String(item.contact || "").trim();
           const mailtoHref = buildApprovalMailto(item);
           const contactHtml = contact
             ? `<div class="pending-contact">연락처: ${escapeHtml(contact)}</div>`
             : "";
+          const playLinkHtml = safePlay
+            ? `<div class="pending-url"><a href="${escapeHtml(safePlay)}" target="_blank" rel="noopener noreferrer">${escapeHtml(safePlay)}</a></div>`
+            : `<div class="pending-url">${escapeHtml(item.play_url || "")}</div>`;
           const mailBtn = mailtoHref
             ? `<a class="btn" href="${escapeHtml(mailtoHref)}" title="승인 알림 메일 보내기">✉️ 알림</a>`
             : "";
           return `
             <div class="pending-item">
+              <img class="pending-thumb" src="${thumbSrc}" alt="${escapeHtml(item.title)}" data-fallback="${escapeHtml(fallbackThumb)}" />
               <div style="flex:1; min-width:200px;">
                 <strong>${escapeHtml(item.title)}</strong>
+                <div class="pending-meta">
+                  <span class="device-badge">${escapeHtml(genre)}</span>
+                  <span class="device-badge ${device.cls}">${escapeHtml(device.label)}</span>
+                </div>
                 <div style="font-size:13px; color:var(--muted);">${escapeHtml(item.description || "")}</div>
-                <div class="pending-url">${escapeHtml(item.play_url || "")}</div>
+                ${playLinkHtml}
                 ${contactHtml}
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1771,6 +1815,14 @@
             </div>
           `;
         }).join("");
+
+        container.querySelectorAll("img[data-fallback]").forEach((img) => {
+          img.addEventListener("error", function handleImgError() {
+            if (this.dataset.fallbackApplied) return;
+            this.dataset.fallbackApplied = "1";
+            this.src = this.dataset.fallback;
+          });
+        });
       } catch (err) {
         container.innerHTML = `<p style="color:#fca5a5; margin:0;">대기 목록 조회 실패: ${escapeHtml(err?.message || "오류")}</p>`;
       }
