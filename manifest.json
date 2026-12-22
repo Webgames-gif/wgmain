@@ -4,7 +4,7 @@
   "description": "설치 없이 브라우저에서 바로 즐기는 무료 인디 웹게임 오락실",
   "start_url": "/",
   "scope": "/",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "portrait-primary",
   "background_color": "#0b0f19",
   "theme_color": "#0b0f19",
