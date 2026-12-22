@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 오락실 v1.6.4 -->
+<!-- 오락실 v1.6.5 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -1029,7 +1029,7 @@
       <div class="footer-links">
         <a href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">문의 · 버그 제보 (오픈채팅)</a>
         <span>© 2026 오락실</span>
-        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v1.6.4</span>
+        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v1.6.5</span>
       </div>
     </div>
   </footer>
@@ -1146,7 +1146,7 @@
 
   <script>
     // 운영 설정
-    const PORTAL_VERSION = "v1.6.4";
+    const PORTAL_VERSION = "v1.6.5";
     const SUPABASE_URL = "https://srlqsqgryudkcnujisek.supabase.co";
     const SUPABASE_KEY = "sb_publishable_JKTOMDWCgjEBtT51xUL1Ww_0bypYP6A";
     const SHOW_AD_SLOTS = false; // 광고 코드를 붙인 뒤 true로 변경하세요.
@@ -1829,12 +1829,21 @@
     }
 
     async function approveGame(id) {
+      const targetItem = pendingGames.find((g) => String(g.id) === String(id));
+      const mailtoHref = targetItem ? buildApprovalMailto(targetItem) : "";
+
       const { error } = await supabaseClient
         .from("portal_games")
         .update({ status: "approved" })
         .eq("id", id);
       if (error) return showBanner(`승인 실패: ${error.message}`, "error");
-      showBanner("게임이 승인되어 메인 목록에 반영되었습니다.", "success");
+
+      if (mailtoHref) {
+        showBanner("게임이 승인되었습니다! 메일 앱에서 전송 버튼을 눌러주세요.", "success");
+        window.location.href = mailtoHref;
+      } else {
+        showBanner("게임이 승인되어 메인 목록에 반영되었습니다.", "success");
+      }
       await Promise.all([loadApprovedGames(), loadPendingGames()]);
     }
 
@@ -2147,10 +2156,29 @@
 
     initSupabase();
 
-    // PWA 서비스 워커 등록 및 앱 설치 버튼 제어
+    // PWA 서비스 워커 등록 및 새 버전 자동 업데이트
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      let swRefreshing = false;
+      const hadController = Boolean(navigator.serviceWorker.controller);
+
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!hadController || swRefreshing) return;
+        swRefreshing = true;
+        showBanner("새 버전이 적용되어 자동으로 새로고침합니다.", "success");
+        setTimeout(() => location.reload(), 600);
+      });
+
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js").catch(() => {});
+        navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" })
+          .then((reg) => {
+            reg.update().catch(() => {});
+            document.addEventListener("visibilitychange", () => {
+              if (document.visibilityState === "visible") {
+                reg.update().catch(() => {});
+              }
+            });
+          })
+          .catch(() => {});
       });
     }
 
