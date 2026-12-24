@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 오락실 v1.7.1 -->
+<!-- 오락실 v1.8.3 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -957,6 +957,197 @@
       margin-top: 16px;
     }
 
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 22px 0 8px;
+    }
+
+    .pagination:empty {
+      display: none;
+    }
+
+    .page-btn {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      color: var(--text);
+      border-color: var(--line-strong);
+      background: var(--panel-hover);
+    }
+
+    .page-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .page-ellipsis {
+      color: var(--muted);
+      padding: 0 4px;
+      font-size: 13px;
+      user-select: none;
+    }
+
+    .scroll-top-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(20, 26, 41, 0.92);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s ease;
+      z-index: 40;
+    }
+
+    .scroll-top-btn.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .scroll-top-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .install-banner {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 14px;
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(16, 22, 36, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(34, 197, 94, 0.38);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(20px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .install-banner.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .install-banner-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #06b6d4, #d946ef);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .install-banner-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .install-banner-text strong {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .install-banner-text span {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .install-banner-cta {
+      min-height: 34px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .install-banner-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .install-banner-close:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    body.has-install-banner .scroll-top-btn {
+      bottom: 84px;
+    }
+
+    body.has-install-banner footer {
+      padding-bottom: 88px;
+    }
+
     .header-right-controls {
       display: flex;
       align-items: center;
@@ -1046,7 +1237,73 @@
         padding: 7px 12px;
         font-size: 13px;
       }
-      .grid { grid-template-columns: 1fr; gap: 12px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .empty-state { grid-column: 1 / -1; }
+      .card { border-radius: 12px; }
+      .rank-tag { font-size: 10px; padding: 2px 6px; top: 6px; left: 6px; right: auto; bottom: auto; }
+      .genre-tag { font-size: 10px; padding: 2px 6px; top: auto; right: auto; bottom: 6px; left: 6px; }
+      .fav-btn { width: 28px; height: 28px; font-size: 14px; top: auto; left: auto; bottom: 6px; right: 6px; }
+      .card-body { padding: 10px; gap: 5px; }
+      .title {
+        font-size: 13.5px;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .desc {
+        font-size: 11.5px;
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .meta {
+        font-size: 10.5px;
+        padding-top: 6px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+      }
+      .device-badge { font-size: 10px; padding: 2px 6px; }
+      .card-actions { gap: 5px; margin-top: 2px; }
+      .play-row { gap: 5px; flex-wrap: wrap; }
+      .play-row .btn-play {
+        flex: 1 0 100%;
+        width: 100%;
+        min-height: 34px;
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+      .play-row .btn-like {
+        flex: 1;
+        min-width: 0;
+        min-height: 30px;
+        padding: 4px 6px;
+        font-size: 11px;
+      }
+      .play-row .btn-icon {
+        min-width: 30px;
+        width: 30px;
+        height: 30px;
+        min-height: 30px;
+        padding: 0;
+        font-size: 12px;
+      }
+      .card-actions .btn-admin {
+        flex: 1 1 44%;
+        min-height: 28px;
+        padding: 4px 6px;
+        font-size: 11px;
+      }
+      .scroll-top-btn { right: 14px; bottom: 16px; width: 40px; height: 40px; font-size: 16px; }
+      body.has-install-banner .scroll-top-btn { bottom: 80px; }
+      .install-banner { left: 10px; right: 10px; bottom: 12px; padding: 9px 10px; gap: 8px; }
+      .install-banner-icon { width: 32px; height: 32px; font-size: 16px; }
+      .install-banner-text strong { font-size: 12.5px; }
+      .install-banner-text span { font-size: 11px; }
     }
   </style>
 </head>
@@ -1113,6 +1370,7 @@
     </div>
 
     <main class="grid" id="gamesGrid" aria-live="polite"></main>
+    <nav class="pagination" id="paginationBar" aria-label="게임 목록 페이지"></nav>
 
     <!-- 관리자 승인 영역 (로그인 시 노출) -->
     <section class="admin-panel" id="adminPanel" style="display: none;">
@@ -1151,7 +1409,7 @@
       <div class="footer-links">
         <a id="footerCommunityLink" href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">문의 · 버그 제보 (오픈채팅)</a>
         <span>© 2026 오락실</span>
-        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v1.7.1</span>
+        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v1.8.3</span>
       </div>
     </div>
   </footer>
@@ -1268,7 +1526,7 @@
 
   <script>
     // 운영 설정
-    const PORTAL_VERSION = "v1.7.1";
+    const PORTAL_VERSION = "v1.8.3";
     const SUPABASE_URL = "https://srlqsqgryudkcnujisek.supabase.co";
     const SUPABASE_KEY = "sb_publishable_JKTOMDWCgjEBtT51xUL1Ww_0bypYP6A";
     const SHOW_AD_SLOTS = false; // 광고 코드를 붙인 뒤 true로 변경하세요.
@@ -1283,8 +1541,10 @@
     let currentUser = null;
     let approvedGames = [];
     let pendingGames = [];
+    const PAGE_SIZE = 12;
     let currentSort = "rank";
     let currentGenre = "전체";
+    let currentPage = 1;
     let directPublishMode = false;
     let editingGameId = null;
     let pendingDeleteId = null;
@@ -1601,6 +1861,7 @@
         countPill.textContent = "불러오는 중...";
         renderGenreBar();
         renderSkeletons(3);
+        renderPagination(0);
         return;
       }
 
@@ -1614,6 +1875,7 @@
             <button type="button" class="btn btn-primary" data-action="retry-load">다시 시도</button>
           </div>
         `;
+        renderPagination(0);
         return;
       }
 
@@ -1658,6 +1920,7 @@
               <button type="button" class="btn" data-action="show-all">전체 게임 보기</button>
             </div>
           `;
+          renderPagination(0);
           return;
         }
         grid.innerHTML = (q || currentGenre !== "전체" || currentSort === "fav")
@@ -1674,10 +1937,18 @@
               <div>상단의 '+ 게임 등록 요청' 버튼으로 첫 게임을 등록해보세요.</div>
             </div>
           `;
+        renderPagination(0);
         return;
       }
 
-      grid.innerHTML = list.map((game, idx) => {
+      const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+      const startIdx = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = list.slice(startIdx, startIdx + PAGE_SIZE);
+
+      grid.innerHTML = pageItems.map((game, idx) => {
+        const globalIdx = startIdx + idx;
         const fallbackThumb = makeFallbackThumb(game.title || "GAME");
         const safeThumb = safeHttpUrl(game.thumbnail_url);
         const thumb = safeThumb ? escapeHtml(safeThumb) : fallbackThumb;
@@ -1688,12 +1959,12 @@
         const likesCount = getEffectiveLikes(game);
 
         let badgeClass = "rank-tag";
-        let badgeLabel = `#${idx + 1} 인기`;
-        if (currentSort === "rank" && idx < 3) {
+        let badgeLabel = `#${globalIdx + 1} 인기`;
+        if (currentSort === "rank" && globalIdx < 3) {
           badgeClass = "rank-tag top";
         } else if (currentSort === "likes") {
           badgeClass = "rank-tag likes";
-          badgeLabel = `♥ #${idx + 1} 추천`;
+          badgeLabel = `♥ #${globalIdx + 1} 추천`;
         } else if (currentSort === "newest") {
           badgeClass = "rank-tag new";
           badgeLabel = "NEW";
@@ -1749,6 +2020,36 @@
           this.src = this.dataset.fallback;
         });
       });
+
+      renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+      const bar = document.getElementById("paginationBar");
+      if (!bar) return;
+      if (totalPages <= 1) {
+        bar.innerHTML = "";
+        return;
+      }
+
+      const pages = [];
+      for (let p = 1; p <= totalPages; p++) {
+        if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+          pages.push(p);
+        } else if (pages[pages.length - 1] !== "...") {
+          pages.push("...");
+        }
+      }
+
+      bar.innerHTML = `
+        <button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""} aria-label="이전 페이지">이전</button>
+        ${pages.map((p) => (
+          p === "..."
+            ? `<span class="page-ellipsis" aria-hidden="true">…</span>`
+            : `<button type="button" class="page-btn ${p === currentPage ? "active" : ""}" data-page="${p}" ${p === currentPage ? 'aria-current="page"' : ""}>${p}</button>`
+        )).join("")}
+        <button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""} aria-label="다음 페이지">다음</button>
+      `;
     }
 
     async function handlePlayGame(id) {
@@ -2018,6 +2319,7 @@
       if (action === "retry-load") loadApprovedGames();
       if (action === "show-all") {
         currentSort = "rank";
+        currentPage = 1;
         document.querySelectorAll(".tab").forEach((t) => {
           const active = t.dataset.sort === "rank";
           t.classList.toggle("active", active);
@@ -2028,6 +2330,7 @@
       if (action === "clear-search") {
         document.getElementById("searchInput").value = "";
         currentGenre = "전체";
+        currentPage = 1;
         renderGames();
       }
     });
@@ -2045,6 +2348,7 @@
       const chip = e.target.closest("[data-genre]");
       if (!chip) return;
       currentGenre = chip.dataset.genre;
+      currentPage = 1;
       renderGames();
     });
 
@@ -2287,6 +2591,7 @@
         tab.classList.add("active");
         tab.setAttribute("aria-selected", "true");
         currentSort = tab.dataset.sort;
+        currentPage = 1;
         renderGames();
       });
     });
@@ -2308,7 +2613,36 @@
       });
     }
 
-    document.getElementById("searchInput").addEventListener("input", renderGames);
+    document.getElementById("searchInput").addEventListener("input", () => {
+      currentPage = 1;
+      renderGames();
+    });
+
+    document.getElementById("paginationBar")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-page]");
+      if (!btn || btn.disabled) return;
+      const nextPage = Number(btn.dataset.page);
+      if (!Number.isFinite(nextPage) || nextPage === currentPage) return;
+      currentPage = nextPage;
+      renderGames();
+      const gridTop = document.getElementById("gamesGrid");
+      if (gridTop) {
+        const y = Math.max(0, gridTop.getBoundingClientRect().top + window.scrollY - 120);
+        window.scrollTo({ top: y, behavior: "smooth" });
+      }
+    });
+
+    const scrollTopBtn = document.getElementById("scrollTopBtn");
+    if (scrollTopBtn) {
+      const toggleScrollTop = () => {
+        scrollTopBtn.classList.toggle("show", window.scrollY > 360);
+      };
+      window.addEventListener("scroll", toggleScrollTop, { passive: true });
+      toggleScrollTop();
+      scrollTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
 
     initSupabase();
 
@@ -2339,9 +2673,39 @@
     }
 
     const PWA_INSTALLED_KEY = "wg_portal_pwa_installed_v1";
+    const PWA_BANNER_DISMISS_KEY = "wg_portal_pwa_banner_dismiss_v1";
+    const PWA_BANNER_DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
+    const isKakaoInApp = /KAKAOTALK/i.test(navigator.userAgent || "");
     let deferredInstallPrompt = null;
     let isKnownInstalled = false;
     const installAppBtn = document.getElementById("installAppBtn");
+    const installBanner = document.getElementById("installBanner");
+    const installBannerBtn = document.getElementById("installBannerBtn");
+    const installBannerCloseBtn = document.getElementById("installBannerCloseBtn");
+    const installBannerTitle = document.getElementById("installBannerTitle");
+    const installBannerDesc = document.getElementById("installBannerDesc");
+
+    if (isKakaoInApp && installBannerTitle && installBannerDesc && installBannerBtn) {
+      installBannerTitle.textContent = "크롬으로 열면 앱 설치 가능";
+      installBannerDesc.textContent = "우측 하단 메뉴 → 다른 브라우저로 열기";
+      installBannerBtn.textContent = "방법";
+    }
+
+    function isInstallBannerDismissed() {
+      try {
+        const ts = Number(localStorage.getItem(PWA_BANNER_DISMISS_KEY) || 0);
+        return ts > 0 && (Date.now() - ts) < PWA_BANNER_DISMISS_MS;
+      } catch {
+        return false;
+      }
+    }
+
+    function updateInstallBannerVisibility() {
+      if (!installBanner) return;
+      const shouldShow = !isStandaloneApp && !isKnownInstalled && !isInstallBannerDismissed();
+      installBanner.classList.toggle("show", shouldShow);
+      document.body.classList.toggle("has-install-banner", shouldShow);
+    }
     const isStandaloneApp =
       window.matchMedia("(display-mode: standalone)").matches ||
       window.matchMedia("(display-mode: fullscreen)").matches ||
@@ -2352,6 +2716,7 @@
       if (!installAppBtn) return;
       if (isStandaloneApp) {
         installAppBtn.style.display = "none";
+        updateInstallBannerVisibility();
         return;
       }
       installAppBtn.style.display = "inline-flex";
@@ -2364,6 +2729,7 @@
         installAppBtn.innerHTML = `<span class="notranslate">📲</span> 앱 설치`;
         installAppBtn.title = "앱으로 설치";
       }
+      updateInstallBannerVisibility();
     }
 
     async function checkIfAppInstalled() {
@@ -2405,29 +2771,42 @@
       markInstallBtnState(false);
     });
 
+    async function triggerInstallFlow() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        try {
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === "accepted") {
+            try { localStorage.setItem(PWA_INSTALLED_KEY, "1"); } catch {}
+            showBanner("오락실 앱이 설치되었습니다! 홈 화면 아이콘으로 실행해 보세요.", "success");
+            markInstallBtnState(true);
+          }
+        } catch {}
+        deferredInstallPrompt = null;
+        return;
+      }
+
+      const already = await checkIfAppInstalled();
+      if (already) {
+        showBanner("이미 오락실 앱이 설치되어 있습니다! 홈 화면에서 오락실 아이콘을 실행해 주세요.", "success");
+        return;
+      }
+
+      openModal("installModal");
+    }
+
     if (installAppBtn) {
-      installAppBtn.addEventListener("click", async () => {
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-          try {
-            const { outcome } = await deferredInstallPrompt.userChoice;
-            if (outcome === "accepted") {
-              try { localStorage.setItem(PWA_INSTALLED_KEY, "1"); } catch {}
-              showBanner("오락실 앱이 설치되었습니다! 홈 화면 아이콘으로 실행해 보세요.", "success");
-              markInstallBtnState(true);
-            }
-          } catch {}
-          deferredInstallPrompt = null;
-          return;
-        }
+      installAppBtn.addEventListener("click", triggerInstallFlow);
+    }
 
-        const already = await checkIfAppInstalled();
-        if (already) {
-          showBanner("이미 오락실 앱이 설치되어 있습니다! 홈 화면에서 오락실 아이콘을 실행해 주세요.", "success");
-          return;
-        }
+    if (installBannerBtn) {
+      installBannerBtn.addEventListener("click", triggerInstallFlow);
+    }
 
-        openModal("installModal");
+    if (installBannerCloseBtn) {
+      installBannerCloseBtn.addEventListener("click", () => {
+        try { localStorage.setItem(PWA_BANNER_DISMISS_KEY, String(Date.now())); } catch {}
+        updateInstallBannerVisibility();
       });
     }
 
@@ -2568,5 +2947,15 @@
     };
   </script>
   <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+  <aside class="install-banner" id="installBanner" aria-label="앱 설치 안내">
+    <div class="install-banner-icon notranslate" aria-hidden="true">🕹️</div>
+    <div class="install-banner-text">
+      <strong id="installBannerTitle">오락실 앱으로 설치</strong>
+      <span id="installBannerDesc">주소창 없이 풀스크린으로 빠르게 즐겨요</span>
+    </div>
+    <button type="button" class="btn btn-success install-banner-cta" id="installBannerBtn">설치</button>
+    <button type="button" class="install-banner-close" id="installBannerCloseBtn" aria-label="닫기" title="7일간 숨기기">×</button>
+  </aside>
+  <button type="button" class="scroll-top-btn notranslate" id="scrollTopBtn" aria-label="맨 위로 이동" title="맨 위로">↑</button>
 </body>
 </html>
