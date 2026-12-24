@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 오락실 v1.8.3 -->
+<!-- 오락실 v1.9.0 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -1043,6 +1043,176 @@
       border-color: var(--accent);
     }
 
+    .recent-section {
+      margin: 0 0 14px;
+      display: none;
+    }
+
+    .recent-section.show {
+      display: block;
+    }
+
+    .recent-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+
+    .recent-header strong {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .recent-clear-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 11.5px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .recent-clear-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .recent-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .recent-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .recent-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px 6px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+      flex-shrink: 0;
+      max-width: 210px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .recent-item:hover {
+      border-color: var(--line-strong);
+      background: var(--panel-hover);
+    }
+
+    .recent-item img {
+      width: 44px;
+      height: 28px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #0d1220;
+      flex-shrink: 0;
+    }
+
+    .recent-item span {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-info {
+      background: var(--panel-2);
+      border-color: var(--line);
+      color: var(--text);
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn-info:hover:not(:disabled) {
+      background: var(--panel-hover);
+      border-color: var(--line-strong);
+    }
+
+    .info-modal-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 12px;
+      background: #0d1220;
+      border: 1px solid var(--line);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .info-modal-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .info-modal-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--muted);
+    }
+
+    .info-modal-desc {
+      margin: 8px 0 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #dbe4f3;
+      white-space: pre-wrap;
+      word-break: keep-all;
+    }
+
+    .info-modal-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+
+    .info-modal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .info-modal-actions .btn-play {
+      flex: 1 1 100%;
+    }
+
+    .info-modal-actions .btn:not(.btn-play) {
+      flex: 1;
+      min-width: 0;
+    }
+
     .install-banner {
       position: fixed;
       left: 12px;
@@ -1252,14 +1422,7 @@
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
-      .desc {
-        font-size: 11.5px;
-        line-height: 1.35;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
+      .desc { display: none; }
       .meta {
         font-size: 10.5px;
         padding-top: 6px;
@@ -1269,28 +1432,24 @@
       }
       .device-badge { font-size: 10px; padding: 2px 6px; }
       .card-actions { gap: 5px; margin-top: 2px; }
-      .play-row { gap: 5px; flex-wrap: wrap; }
+      .play-row { gap: 5px; flex-wrap: nowrap; }
       .play-row .btn-play {
-        flex: 1 0 100%;
-        width: 100%;
+        flex: 1;
+        min-width: 0;
         min-height: 34px;
         padding: 6px 8px;
         font-size: 12px;
+        white-space: nowrap;
       }
-      .play-row .btn-like {
-        flex: 1;
-        min-width: 0;
-        min-height: 30px;
-        padding: 4px 6px;
-        font-size: 11px;
-      }
-      .play-row .btn-icon {
-        min-width: 30px;
-        width: 30px;
-        height: 30px;
-        min-height: 30px;
-        padding: 0;
+      .play-row .btn-info {
+        flex-shrink: 0;
+        min-height: 34px;
+        padding: 6px 10px;
         font-size: 12px;
+      }
+      .play-row .btn-like,
+      .play-row .btn-icon {
+        display: none;
       }
       .card-actions .btn-admin {
         flex: 1 1 44%;
@@ -1369,6 +1528,14 @@
       <button type="button" class="status-close" id="statusCloseBtn" aria-label="알림 닫기">×</button>
     </div>
 
+    <section class="recent-section" id="recentPlaysSection" aria-label="최근 플레이한 게임">
+      <div class="recent-header">
+        <strong>최근 플레이</strong>
+        <button type="button" class="recent-clear-btn" id="clearRecentBtn">기록 지우기</button>
+      </div>
+      <div class="recent-list" id="recentPlaysList"></div>
+    </section>
+
     <main class="grid" id="gamesGrid" aria-live="polite"></main>
     <nav class="pagination" id="paginationBar" aria-label="게임 목록 페이지"></nav>
 
@@ -1409,7 +1576,7 @@
       <div class="footer-links">
         <a id="footerCommunityLink" href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">문의 · 버그 제보 (오픈채팅)</a>
         <span>© 2026 오락실</span>
-        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v1.8.3</span>
+        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v1.9.0</span>
       </div>
     </div>
   </footer>
@@ -1504,6 +1671,16 @@
     </div>
   </div>
 
+  <!-- 게임 상세 정보 모달 -->
+  <div class="modal-backdrop" id="gameInfoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal">
+      <div id="infoModalBody"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close="gameInfoModal">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 앱 설치 안내 모달 -->
   <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
     <div class="modal">
@@ -1526,7 +1703,7 @@
 
   <script>
     // 운영 설정
-    const PORTAL_VERSION = "v1.8.3";
+    const PORTAL_VERSION = "v1.9.0";
     const SUPABASE_URL = "https://srlqsqgryudkcnujisek.supabase.co";
     const SUPABASE_KEY = "sb_publishable_JKTOMDWCgjEBtT51xUL1Ww_0bypYP6A";
     const SHOW_AD_SLOTS = false; // 광고 코드를 붙인 뒤 true로 변경하세요.
@@ -1542,6 +1719,8 @@
     let approvedGames = [];
     let pendingGames = [];
     const PAGE_SIZE = 12;
+    const RECENT_GAMES_KEY = "wg_portal_recent_games_v1";
+    const MAX_RECENT_GAMES = 6;
     let currentSort = "rank";
     let currentGenre = "전체";
     let currentPage = 1;
@@ -1999,8 +2178,9 @@
               <div class="card-actions">
                 <div class="play-row">
                   <button type="button" class="btn btn-primary btn-play" data-action="play" data-id="${escapeHtml(game.id)}" ${safePlayUrl ? "" : "disabled"}>
-                    ${safePlayUrl ? "게임 플레이" : "링크 준비중"}
+                    ${safePlayUrl ? "게임 시작" : "링크 준비중"}
                   </button>
+                  <button type="button" class="btn btn-info" data-action="info" data-id="${escapeHtml(game.id)}" aria-label="게임 정보 보기">정보</button>
                   <button type="button" class="btn btn-like ${isLiked ? "liked" : ""}" data-action="like" data-id="${escapeHtml(game.id)}" aria-pressed="${isLiked}" title="${isLiked ? "추천 취소" : "이 게임 추천"}">
                     ${isLiked ? "♥" : "♡"} ${likesCount.toLocaleString()}
                   </button>
@@ -2022,6 +2202,7 @@
       });
 
       renderPagination(totalPages);
+      renderRecentPlays();
     }
 
     function renderPagination(totalPages) {
@@ -2052,6 +2233,110 @@
       `;
     }
 
+
+
+    function getRecentIds() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(RECENT_GAMES_KEY) || "[]");
+        return Array.isArray(raw) ? raw.map(String) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function recordRecentPlay(id) {
+      const key = String(id);
+      const next = [key, ...getRecentIds().filter((x) => x !== key)].slice(0, MAX_RECENT_GAMES);
+      try { localStorage.setItem(RECENT_GAMES_KEY, JSON.stringify(next)); } catch {}
+      renderRecentPlays();
+    }
+
+    function renderRecentPlays() {
+      const section = document.getElementById("recentPlaysSection");
+      const listEl = document.getElementById("recentPlaysList");
+      if (!section || !listEl) return;
+      const ids = getRecentIds();
+      const items = ids
+        .map((id) => approvedGames.find((g) => String(g.id) === id))
+        .filter(Boolean);
+      if (!items.length) {
+        section.classList.remove("show");
+        listEl.innerHTML = "";
+        return;
+      }
+      section.classList.add("show");
+      listEl.innerHTML = items.map((g) => {
+        const fallback = makeFallbackThumb(g.title || "GAME");
+        const safeThumb = safeHttpUrl(g.thumbnail_url);
+        const thumb = safeThumb ? escapeHtml(safeThumb) : fallback;
+        return `
+          <button type="button" class="recent-item" data-recent-id="${escapeHtml(g.id)}" title="${escapeHtml(g.title)} 실행">
+            <img src="${thumb}" alt="" loading="lazy" data-fallback="${escapeHtml(fallback)}" />
+            <span>${escapeHtml(g.title)}</span>
+          </button>
+        `;
+      }).join("");
+      listEl.querySelectorAll("img[data-fallback]").forEach((img) => {
+        img.addEventListener("error", function handleImgError() {
+          if (this.dataset.fallbackApplied) return;
+          this.dataset.fallbackApplied = "1";
+          this.src = this.dataset.fallback;
+        });
+      });
+    }
+
+    function openGameInfoModal(id) {
+      const game = approvedGames.find((g) => String(g.id) === String(id));
+      if (!game) return;
+      currentInfoGameId = String(game.id);
+      const body = document.getElementById("infoModalBody");
+      if (!body) return;
+      const fallback = makeFallbackThumb(game.title || "GAME");
+      const safeThumb = safeHttpUrl(game.thumbnail_url);
+      const thumb = safeThumb ? escapeHtml(safeThumb) : fallback;
+      const safePlayUrl = safeHttpUrl(game.play_url);
+      const genre = getGameGenre(game);
+      const device = getDeviceMeta(game);
+      const isLiked = getLikedSet().has(String(game.id));
+      const isFav = getFavSet().has(String(game.id));
+      const likesCount = getEffectiveLikes(game);
+
+      body.innerHTML = `
+        <img class="info-modal-thumb" src="${thumb}" alt="${escapeHtml(game.title)}" data-fallback="${escapeHtml(fallback)}" />
+        <div class="info-modal-badges">
+          <span class="info-modal-badge">${escapeHtml(genre)}</span>
+          <span class="device-badge ${device.cls}">${escapeHtml(device.label)}</span>
+        </div>
+        <h3 id="infoModalTitle" style="margin:0;">${escapeHtml(game.title)}</h3>
+        <p class="info-modal-desc">${escapeHtml(game.description || "설명이 아직 등록되지 않았습니다.")}</p>
+        <div class="info-modal-meta">
+          <span>플레이 ${(game.plays || 0).toLocaleString()}회 · 추천 ${likesCount.toLocaleString()}</span>
+          ${game.creator_name ? `<span>제작: ${escapeHtml(game.creator_name)}</span>` : ""}
+        </div>
+        <div class="info-modal-actions">
+          <button type="button" class="btn btn-primary btn-play" data-info-action="play" data-id="${escapeHtml(game.id)}" ${safePlayUrl ? "" : "disabled"}>
+            ${safePlayUrl ? "게임 시작" : "링크 준비중"}
+          </button>
+          <button type="button" class="btn btn-like ${isLiked ? "liked" : ""}" data-info-action="like" data-id="${escapeHtml(game.id)}">
+            ${isLiked ? "♥" : "♡"} ${likesCount.toLocaleString()}
+          </button>
+          <button type="button" class="btn" data-info-action="fav" data-id="${escapeHtml(game.id)}">
+            ${isFav ? "★ 즐겨찾기됨" : "☆ 즐겨찾기"}
+          </button>
+          <button type="button" class="btn" data-info-action="share" data-id="${escapeHtml(game.id)}">🔗 공유</button>
+        </div>
+      `;
+      const img = body.querySelector("img[data-fallback]");
+      if (img) {
+        img.addEventListener("error", function handleImgError() {
+          if (this.dataset.fallbackApplied) return;
+          this.dataset.fallbackApplied = "1";
+          this.src = this.dataset.fallback;
+        });
+      }
+      openModal("gameInfoModal");
+    }
+
     async function handlePlayGame(id) {
       const game = approvedGames.find((g) => String(g.id) === String(id));
       if (!game) return;
@@ -2060,6 +2345,7 @@
         showBanner("유효한 게임 URL이 등록되어 있지 않습니다.", "error");
         return;
       }
+      recordRecentPlay(id);
 
       window.open(playUrl, "_blank", "noopener,noreferrer");
 
@@ -2310,6 +2596,7 @@
       if (!btn) return;
       const { action, id } = btn.dataset;
       if (action === "play") handlePlayGame(id);
+      if (action === "info") openGameInfoModal(id);
       if (action === "like") handleToggleLike(id);
       if (action === "fav") handleToggleFav(id);
       if (action === "share") handleShareGame(id);
@@ -2612,6 +2899,33 @@
         }
       });
     }
+
+    document.getElementById("recentPlaysList")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-recent-id]");
+      if (!btn) return;
+      handlePlayGame(btn.dataset.recentId);
+    });
+
+    document.getElementById("clearRecentBtn")?.addEventListener("click", () => {
+      try { localStorage.removeItem(RECENT_GAMES_KEY); } catch {}
+      renderRecentPlays();
+    });
+
+    document.getElementById("infoModalBody")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-info-action]");
+      if (!btn) return;
+      const { infoAction, id } = btn.dataset;
+      if (infoAction === "play") handlePlayGame(id);
+      if (infoAction === "like") {
+        handleToggleLike(id);
+        openGameInfoModal(id);
+      }
+      if (infoAction === "fav") {
+        handleToggleFav(id);
+        openGameInfoModal(id);
+      }
+      if (infoAction === "share") handleShareGame(id);
+    });
 
     document.getElementById("searchInput").addEventListener("input", () => {
       currentPage = 1;
