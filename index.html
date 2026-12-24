@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 오락실 v1.9.0 -->
+<!-- 오락실 v1.9.1 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -1576,7 +1576,7 @@
       <div class="footer-links">
         <a id="footerCommunityLink" href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">문의 · 버그 제보 (오픈채팅)</a>
         <span>© 2026 오락실</span>
-        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v1.9.0</span>
+        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v1.9.1</span>
       </div>
     </div>
   </footer>
@@ -1703,7 +1703,7 @@
 
   <script>
     // 운영 설정
-    const PORTAL_VERSION = "v1.9.0";
+    const PORTAL_VERSION = "v1.9.1";
     const SUPABASE_URL = "https://srlqsqgryudkcnujisek.supabase.co";
     const SUPABASE_KEY = "sb_publishable_JKTOMDWCgjEBtT51xUL1Ww_0bypYP6A";
     const SHOW_AD_SLOTS = false; // 광고 코드를 붙인 뒤 true로 변경하세요.
@@ -1721,6 +1721,7 @@
     const PAGE_SIZE = 12;
     const RECENT_GAMES_KEY = "wg_portal_recent_games_v1";
     const MAX_RECENT_GAMES = 6;
+    let hasHandledDeepLink = false;
     let currentSort = "rank";
     let currentGenre = "전체";
     let currentPage = 1;
@@ -2029,6 +2030,15 @@
       } finally {
         isLoadingGames = false;
         renderGames();
+        if (!hasHandledDeepLink) {
+          hasHandledDeepLink = true;
+          try {
+            const gameParam = new URLSearchParams(window.location.search).get("game");
+            if (gameParam && approvedGames.some((g) => String(g.id) === String(gameParam))) {
+              openGameInfoModal(gameParam);
+            }
+          } catch {}
+        }
       }
     }
 
@@ -2423,12 +2433,13 @@
     function handleShareGame(id) {
       const game = approvedGames.find((g) => String(g.id) === String(id));
       if (!game) return;
-      const targetUrl = safeHttpUrl(game.play_url) || SITE_SHARE_URL;
+      const baseShareUrl = SITE_SHARE_URL.replace(/\/+$/, "");
+      const targetUrl = `${baseShareUrl}/?game=${encodeURIComponent(String(game.id))}`;
       shareLink({
         title: `${game.title} - 오락실`,
-        text: game.description || "오락실에서 무료 웹게임을 즐겨보세요!",
+        text: `오락실에서 "${game.title}" 무료로 바로 플레이해 보세요!`,
         url: targetUrl,
-        successMsg: `"${game.title}" 링크가 복사되었습니다.`
+        successMsg: `"${game.title}" 공유 링크가 복사되었습니다.`
       });
     }
 
