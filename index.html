@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 오락실 v2.0.1 -->
+<!-- 오락실 v2.0.2 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -1674,12 +1674,8 @@
         padding: 7px 12px;
         font-size: 13px;
       }
-      .today-pick {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-        padding: 10px;
-      }
+      .today-pick { display: none !important; }
+      .today-pick.show { display: none !important; }
       .today-pick-thumb { width: 100%; }
       .today-pick-title { font-size: 15px; white-space: normal; }
       .today-pick-desc { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -1944,7 +1940,7 @@
       <div class="footer-links">
         <a id="footerCommunityLink" href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">문의 · 버그 제보 (오픈채팅)</a>
         <span>© 2026 오락실</span>
-        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v2.0.1</span>
+        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v2.0.2</span>
       </div>
     </div>
   </footer>
@@ -2134,7 +2130,7 @@
 
   <script>
     // 운영 설정
-    const PORTAL_VERSION = "v2.0.1";
+    const PORTAL_VERSION = "v2.0.2";
     const SUPABASE_URL = "https://srlqsqgryudkcnujisek.supabase.co";
     const SUPABASE_KEY = "sb_publishable_JKTOMDWCgjEBtT51xUL1Ww_0bypYP6A";
     const SHOW_AD_SLOTS = false; // 광고 코드를 붙인 뒤 true로 변경하세요.
