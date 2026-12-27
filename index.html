@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 오락실 v2.0.3 -->
+<!-- 오락실 v2.0.4 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -2002,7 +2002,7 @@
       <div class="footer-links">
         <a id="footerCommunityLink" href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">문의 · 버그 제보 (오픈채팅)</a>
         <span>© 2026 오락실</span>
-        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v2.0.3</span>
+        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v2.0.4</span>
       </div>
     </div>
   </footer>
@@ -2052,8 +2052,8 @@
           <input id="gameUrlInput" name="play_url" type="url" required placeholder="https://..." />
         </div>
         <div class="field">
-          <label for="gameThumbInput">썸네일 이미지 직접 URL (https://..., 선택)</label>
-          <input id="gameThumbInput" name="thumbnail_url" type="url" placeholder="https://..." />
+          <label for="gameThumbInput">썸네일 이미지 직접 URL (https://..., 필수)</label>
+          <input id="gameThumbInput" name="thumbnail_url" type="url" required placeholder="https://..." />
         </div>
         <div class="field" id="gameContactField">
           <label for="gameContactInput">승인 알림 받을 연락처 (선택)</label>
@@ -2201,7 +2201,7 @@
 
   <script>
     // 운영 설정
-    const PORTAL_VERSION = "v2.0.3";
+    const PORTAL_VERSION = "v2.0.4";
     const SUPABASE_URL = "https://srlqsqgryudkcnujisek.supabase.co";
     const SUPABASE_KEY = "sb_publishable_JKTOMDWCgjEBtT51xUL1Ww_0bypYP6A";
     const SHOW_AD_SLOTS = false; // 광고 코드를 붙인 뒤 true로 변경하세요.
@@ -3526,8 +3526,12 @@
         showBanner("플레이 URL은 https:// 또는 http:// 로 시작하는 올바른 주소여야 합니다.", "error");
         return;
       }
-      if (rawThumb && !thumbUrl) {
-        showBanner("썸네일 URL은 https:// 또는 http:// 로 시작하는 올바른 주소여야 합니다.", "error");
+      if (!rawThumb || !thumbUrl) {
+        showBanner("썸네일 이미지 URL(https://...)을 입력해 주세요.", "error");
+        return;
+      }
+      if (/-wg-team1\.vercel\.app/i.test(playUrl) || /-wg-team1\.vercel\.app/i.test(thumbUrl)) {
+        showBanner("Vercel 보호(프리뷰) 주소(-wg-team1.vercel.app)는 다른 유저에게 안 열립니다. 프로젝트의 공개 주소를 입력해 주세요.", "error");
         return;
       }
 
