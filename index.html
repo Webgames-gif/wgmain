@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 오락실 v2.0.2 -->
+<!-- 오락실 v2.0.3 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -1573,6 +1573,68 @@
       padding-bottom: 88px;
     }
 
+    .app-player-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      background: #05070e;
+    }
+
+    .app-player-overlay.open {
+      display: flex;
+    }
+
+    .app-player-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: calc(4px + env(safe-area-inset-top, 0px)) 8px 4px;
+      background: rgba(11, 15, 25, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .app-player-btn {
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .app-player-btn:hover {
+      background: var(--panel-hover);
+      border-color: var(--line-strong);
+    }
+
+    .app-player-title {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #dbe4f3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-player-frame {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: #05070e;
+    }
+
     .mobile-bottom-nav {
       display: none;
     }
@@ -1940,7 +2002,7 @@
       <div class="footer-links">
         <a id="footerCommunityLink" href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">문의 · 버그 제보 (오픈채팅)</a>
         <span>© 2026 오락실</span>
-        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v2.0.2</span>
+        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v2.0.3</span>
       </div>
     </div>
   </footer>
@@ -2128,9 +2190,18 @@
   </nav>
   <button type="button" class="scroll-top-btn notranslate" id="scrollTopBtn" aria-label="맨 위로 이동" title="맨 위로">↑</button>
 
+  <div class="app-player-overlay" id="appPlayerOverlay" role="dialog" aria-modal="true" aria-label="게임 플레이어">
+    <div class="app-player-bar">
+      <button type="button" class="app-player-btn" id="appPlayerCloseBtn">← 목록</button>
+      <div class="app-player-title" id="appPlayerTitle">게임</div>
+      <button type="button" class="app-player-btn" id="appPlayerExternalBtn" title="안 열릴 때 브라우저로 열기">↗ 새 창</button>
+    </div>
+    <iframe class="app-player-frame" id="appPlayerFrame" title="게임 화면" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
+  </div>
+
   <script>
     // 운영 설정
-    const PORTAL_VERSION = "v2.0.2";
+    const PORTAL_VERSION = "v2.0.3";
     const SUPABASE_URL = "https://srlqsqgryudkcnujisek.supabase.co";
     const SUPABASE_KEY = "sb_publishable_JKTOMDWCgjEBtT51xUL1Ww_0bypYP6A";
     const SHOW_AD_SLOTS = false; // 광고 코드를 붙인 뒤 true로 변경하세요.
@@ -3019,6 +3090,41 @@
       openModal("gameInfoModal");
     }
 
+    let currentPlayerUrl = "";
+
+    function openInAppPlayer(url, title) {
+      const overlay = document.getElementById("appPlayerOverlay");
+      const frame = document.getElementById("appPlayerFrame");
+      const titleEl = document.getElementById("appPlayerTitle");
+      if (!overlay || !frame) {
+        window.open(url, "_blank", "noopener,noreferrer");
+        return;
+      }
+      currentPlayerUrl = url;
+      if (titleEl) titleEl.textContent = title || "게임";
+      frame.src = url;
+      overlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeInAppPlayer() {
+      const overlay = document.getElementById("appPlayerOverlay");
+      const frame = document.getElementById("appPlayerFrame");
+      if (!overlay || !overlay.classList.contains("open")) return;
+      overlay.classList.remove("open");
+      if (frame) frame.src = "about:blank";
+      currentPlayerUrl = "";
+      document.body.style.overflow = "";
+    }
+
+    function launchGameUrl(url, title) {
+      if (typeof isStandaloneApp !== "undefined" && isStandaloneApp) {
+        openInAppPlayer(url, title);
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+
     async function handlePlayGame(id) {
       const game = approvedGames.find((g) => String(g.id) === String(id));
       if (!game) return;
@@ -3029,7 +3135,7 @@
       }
       recordRecentPlay(id);
 
-      window.open(playUrl, "_blank", "noopener,noreferrer");
+      launchGameUrl(playUrl, game.title || "게임");
 
       // 10분 내 동일 게임 중복 클릭 시 플레이 횟수 증가 생략
       if (!canCountPlay(game.id)) return;
@@ -3661,7 +3767,7 @@
       if (!target) return;
       if (drawerAction === "play") {
         const url = safeHttpUrl(target.url);
-        if (url) window.open(url, "_blank", "noopener,noreferrer");
+        if (url) launchGameUrl(url, target.title || "내 게임");
       } else if (drawerAction === "edit") {
         openCustomGameModal(id);
       } else if (drawerAction === "delete") {
@@ -3740,6 +3846,14 @@
       if (nextSort === "newest") markNewestSeen();
       renderGames();
       window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("appPlayerCloseBtn")?.addEventListener("click", closeInAppPlayer);
+    document.getElementById("appPlayerExternalBtn")?.addEventListener("click", () => {
+      if (currentPlayerUrl) window.open(currentPlayerUrl, "_blank", "noopener,noreferrer");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeInAppPlayer();
     });
 
     const scrollTopBtn = document.getElementById("scrollTopBtn");
