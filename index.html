@@ -1,35 +1,46 @@
 <!DOCTYPE html>
-<!-- 오락실 v2.0.4 -->
+<!-- 오락실 v2.0.5 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>오락실 - 무료 인디 웹게임 허브</title>
-  <meta name="description" content="설치 없이 브라우저에서 바로 즐기는 인디 무료 웹게임 포털" />
+  <title>Oraksil Arcade (오락실) - Free Indie Web Game Hub</title>
+  <meta name="description" content="Play free HTML5 indie web games instantly on PC & mobile — no downloads, no signup. 설치 없이 브라우저에서 바로 즐기는 인디 무료 웹게임 포털." />
   <meta name="theme-color" content="#0b0f19" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="오락실" />
+  <meta name="apple-mobile-web-app-title" content="Oraksil Arcade" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <link rel="canonical" href="https://wgmain.vercel.app/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%23d946ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34'%3E%F0%9F%95%B9%EF%B8%8F%3C/text%3E%3C/svg%3E" />
 
-  <!-- 카카오톡·커뮤니티 공유용 Open Graph / Twitter 메타 태그 -->
+  <!-- 카카오톡·글로벌 커뮤니티 공유용 Open Graph / Twitter 메타 태그 -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="오락실" />
-  <meta property="og:title" content="오락실 - 무료 인디 웹게임 허브" />
-  <meta property="og:description" content="설치 없이 브라우저에서 바로 즐기는 인디 무료 웹게임 포털. 실시간 인기 순위와 신작 웹게임을 한곳에서 만나보세요." />
+  <meta property="og:site_name" content="Oraksil Arcade (오락실)" />
+  <meta property="og:title" content="Oraksil Arcade (오락실) - Free Indie Web Game Hub" />
+  <meta property="og:description" content="Play 19+ free HTML5 indie web games instantly in PC & mobile browsers — no downloads, no login. 설치 없이 바로 즐기는 인디 무료 웹게임 포털." />
   <meta property="og:url" content="https://wgmain.vercel.app/" />
   <!-- 추후 1200x630 대표 이미지를 og-image.jpg로 같은 폴더에 올리면 카톡 미리보기에 자동 노출됩니다 -->
   <meta property="og:image" content="https://wgmain.vercel.app/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="오락실 - 무료 인디 웹게임 허브" />
-  <meta name="twitter:description" content="설치 없이 브라우저에서 바로 즐기는 인디 무료 웹게임 포털" />
+  <meta name="twitter:title" content="Oraksil Arcade (오락실) - Free Indie Web Game Hub" />
+  <meta name="twitter:description" content="Play 19+ free HTML5 indie web games instantly on PC & mobile — no downloads, no login." />
   <meta name="twitter:image" content="https://wgmain.vercel.app/og-image.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Oraksil Arcade (오락실)",
+    "url": "https://wgmain.vercel.app/",
+    "description": "Free zero-install HTML5 indie browser game hub playable instantly on desktop and mobile browsers.",
+    "inLanguage": ["ko", "en", "ja", "zh-CN", "es", "fr", "de", "pt", "vi", "th", "id", "ru"],
+    "isAccessibleForFree": true
+  }
+  </script>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -550,10 +561,12 @@
     }
 
     .lang-select {
-      appearance: none;
-      -webkit-appearance: none;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      background-image: none !important;
       border: 1px solid var(--line);
-      background: var(--panel-2);
+      background-color: var(--panel-2);
       color: var(--text);
       padding: 8px 28px 8px 12px;
       min-height: 38px;
@@ -1886,7 +1899,7 @@
     <header>
       <div class="brand">
         <span class="brand-icon notranslate" aria-hidden="true">🕹️</span>
-        <span>오락실</span>
+        <span id="brandTitle" class="notranslate">오락실</span>
       </div>
       <div class="header-right-controls">
         <div class="lang-wrap notranslate" title="언어 / Language">
@@ -1945,7 +1958,7 @@
 
     <section class="recent-section" id="recentPlaysSection" aria-label="최근 플레이한 게임">
       <div class="recent-header">
-        <strong>최근 플레이</strong>
+        <strong id="recentPlaysTitle">최근 플레이</strong>
         <button type="button" class="recent-clear-btn" id="clearRecentBtn">기록 지우기</button>
       </div>
       <div class="recent-list" id="recentPlaysList"></div>
@@ -1954,8 +1967,8 @@
     <section class="drawer-section" id="customDrawerSection" aria-label="내 게임 서랍">
       <div class="drawer-header">
         <div>
-          <strong>내 서랍 (개인 게임 런처)</strong>
-          <small>이 기기에만 저장돼요. 자주 하는 외부 웹게임이나 사이트를 직접 추가해 보세요.</small>
+          <strong id="drawerTitle">내 서랍 (개인 게임 런처)</strong>
+          <small id="drawerDesc">이 기기에만 저장돼요. 자주 하는 외부 웹게임이나 사이트를 직접 추가해 보세요.</small>
         </div>
         <button type="button" class="btn btn-primary" id="openCustomGameBtn" style="min-height:34px; padding:6px 12px; font-size:12.5px;">+ 내 게임 추가</button>
       </div>
@@ -1996,13 +2009,13 @@
   <footer>
     <div class="footer-inner">
       <div>
-        <strong style="color:var(--text);">오락실</strong>
-        <span style="margin-left:8px;">설치 없이 바로 즐기는 인디 웹게임 허브</span>
+        <strong id="footerBrandName" class="notranslate" style="color:var(--text);">오락실</strong>
+        <span id="footerTagline" style="margin-left:8px;">설치 없이 바로 즐기는 인디 웹게임 허브</span>
       </div>
       <div class="footer-links">
         <a id="footerCommunityLink" href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">문의 · 버그 제보 (오픈채팅)</a>
-        <span>© 2026 오락실</span>
-        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v2.0.4</span>
+        <span id="footerCopyright" class="notranslate">© 2026 오락실</span>
+        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v2.0.5</span>
       </div>
     </div>
   </footer>
@@ -2201,11 +2214,81 @@
 
   <script>
     // 운영 설정
-    const PORTAL_VERSION = "v2.0.4";
+    const PORTAL_VERSION = "v2.0.5";
     const SUPABASE_URL = "https://srlqsqgryudkcnujisek.supabase.co";
     const SUPABASE_KEY = "sb_publishable_JKTOMDWCgjEBtT51xUL1Ww_0bypYP6A";
     const SHOW_AD_SLOTS = false; // 광고 코드를 붙인 뒤 true로 변경하세요.
     const GENRES = ["전체", "액션", "퍼즐", "슈팅", "로그라이트", "전략", "RPG", "아케이드", "시뮬레이션", "캐주얼", "기타"];
+    const LANG_PREF_KEY = "wg_portal_lang_pref_v1";
+    const SUPPORTED_LANGS = ["ko", "en", "ja", "zh-CN", "es", "fr", "de", "pt", "vi", "th", "id", "ru"];
+    const EN_GENRE_MAP = {
+      "전체": "All",
+      "액션": "Action",
+      "퍼즐": "Puzzle",
+      "슈팅": "Shooting",
+      "로그라이트": "Roguelite",
+      "전략": "Strategy",
+      "RPG": "RPG",
+      "아케이드": "Arcade",
+      "시뮬레이션": "Simulation",
+      "캐주얼": "Casual",
+      "기타": "Other"
+    };
+    const EN_GAME_FALLBACK = [
+      { match: "냥곰 오목", title: "Nyang-Gom Omok (Gomoku)", desc: "Pastel cat vs. bear Gomoku with 9 AI levels, local 2P pass-and-play, infinite puzzles, and replay mode." },
+      { match: "냥곰 스도쿠", title: "Nyang-Gom Sudoku", desc: "Cozy cat & bear Sudoku puzzle playable instantly on PC and mobile browsers." },
+      { match: "고양이를 부탁해 2", title: "Please Save the Cat 2: Way Home", desc: "Physics bridge-drawing puzzle sequel with 10 gimmicks and 100 handcrafted stages." },
+      { match: "고양이를 부탁해", title: "Please Save the Cat", desc: "Physics line-drawing puzzle protecting a stray cat from mosquitoes across 14 gimmicks and 100 stages." },
+      { match: "NEON SURVIVOR", title: "NEON SURVIVOR: OVERDRIVE", desc: "Neon space survivor shooter with 100 planet stages, bosses, Mk.1–Mk.5 weapon forging, and live rankings." },
+      { match: "구름 위의 과자탑", title: "Cloud Sugar Tower", desc: "Watercolor fairytale roguelite arcade with 7 recipe cards, 10-wave ending, and endless mode." },
+      { match: "GRAVITY GEM: DROP", title: "GRAVITY GEM: DROP", desc: "Reverse-gravity pinball roguelike with 5 pinball terrains, 5 bosses, and abyss endless mode." },
+      { match: "구름 위의 디저트 러시", title: "Sugar Tower: Oven Rush", desc: "60-second speed baking battle featuring solo mode, AI auto-match, 1:1 friend room codes, and global TOP 20." },
+      { match: "과자탑의 비밀 오븐", title: "Sugar Tower: Secret Oven", desc: "Cozy bakery tycoon with 12 ingredients, worker automation, and 50 desserts across a 5-floor tower." },
+      { match: "Gravity Gem Saga", title: "Gravity Gem Saga", desc: "Vertical gravity gem-matching puzzle RPG with automatic stage saving." },
+      { match: "크리스탈 헌터", title: "Crystal Hunter: Fantasy RPG", desc: "Solo fantasy action RPG with 3 heroes, 5 continents, 50 stages, +20 gear upgrades, and 60s world boss rankings." },
+      { match: "코 블랙헤드", title: "Nose Blackhead Care ASMR", desc: "Relaxing 100-stage ASMR pore-care casual game playable directly in your browser." },
+      { match: "크라운 디폴트", title: "Crown Default", desc: "Tactical roguelite featuring commander skills, front/back formation synergies, and wave bosses." },
+      { match: "NEON FLEET", title: "NEON FLEET", desc: "Sci-fi 3x3 tactical fleet auto-battler with LOCK ON focus fire and manual dodge controls." },
+      { match: "궤도 타워 디펜스", title: "Orbital Tower Defense", desc: "Sci-fi orbital tower defense in the Neon Survivor universe with 6 turret synergies and 100 auto-maps." },
+      { match: "아르카나 대열", title: "Arcana Formation Roguelite", desc: "16-bit pixel roguelite auto-battler with 4 commanders, tactical focus-fire commands, and 15-wave bosses." },
+      { match: "아르카나 암시장", title: "Arcana Black Market: Walter's Ledger", desc: "16-bit pixel survival trading roguelite with smuggling, rumor checks, and pirate raids over 30 days." },
+      { match: "여드름 짜기", title: "Pimple Popping Care ASMR", desc: "Relaxing 3D casual healing game with 100 stages — no download or signup required." },
+      { match: "고양이의 반란", title: "Cat Rebellion: Mouse Heist", desc: "2D physics slingshot destruction game set in a neon night alley — reclaim stolen tuna cans from mice." }
+    ];
+
+    function detectPreferredLang() {
+      try {
+        const paramLang = new URLSearchParams(location.search).get("lang");
+        if (paramLang) {
+          const matched = SUPPORTED_LANGS.find((l) => l.toLowerCase() === paramLang.trim().toLowerCase());
+          if (matched) return matched;
+        }
+      } catch {}
+      try {
+        const saved = localStorage.getItem(LANG_PREF_KEY);
+        if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+      } catch {}
+      const nav = (navigator.language || "ko").toLowerCase();
+      if (nav.startsWith("ko")) return "ko";
+      if (nav.startsWith("zh")) return "zh-CN";
+      const base = nav.split("-")[0];
+      return SUPPORTED_LANGS.includes(base) ? base : "en";
+    }
+
+    let currentUiLang = detectPreferredLang();
+    function isKoreanUI() { return currentUiLang === "ko"; }
+    function getGenreDisplayLabel(genre) {
+      return isKoreanUI() ? genre : (EN_GENRE_MAP[genre] || genre);
+    }
+    function getLocalizedGameText(game) {
+      const rawTitle = String(game?.title || "");
+      const rawDesc = String(game?.description || "");
+      if (currentUiLang === "en") {
+        const found = EN_GAME_FALLBACK.find((item) => rawTitle.includes(item.match));
+        if (found) return { title: found.title, desc: found.desc, nativeEn: true };
+      }
+      return { title: rawTitle, desc: rawDesc, nativeEn: false };
+    }
     const PLAY_COOLDOWN_MS = 10 * 60 * 1000; // 같은 게임 10분 내 중복 플레이 카운트 방지
     const PLAY_COOLDOWN_KEY = "wg_portal_play_cooldown_v1";
     const LIKED_GAMES_KEY = "wg_portal_liked_games_v1";
@@ -2271,9 +2354,9 @@
 
     function getDeviceMeta(game) {
       const raw = String(game?.device || "").trim().toLowerCase();
-      if (raw === "mobile") return { value: "mobile", label: "모바일", cls: "mobile" };
+      if (raw === "mobile") return { value: "mobile", label: isKoreanUI() ? "모바일" : "Mobile", cls: "mobile" };
       if (raw === "pc") return { value: "pc", label: "PC", cls: "pc" };
-      return { value: "both", label: "PC·모바일", cls: "" };
+      return { value: "both", label: isKoreanUI() ? "PC·모바일" : "PC · Mobile", cls: "" };
     }
 
     async function copyTextSafe(text) {
@@ -2373,8 +2456,8 @@
       }
 
       bar.innerHTML = visibleGenres.map((genre) => `
-        <button type="button" class="genre-chip ${currentGenre === genre ? "active" : ""}" data-genre="${escapeHtml(genre)}" aria-pressed="${currentGenre === genre}">
-          ${escapeHtml(genre)}<span class="chip-count">${counts[genre] || 0}</span>
+        <button type="button" class="genre-chip ${currentUiLang === "en" ? "notranslate " : ""}${currentGenre === genre ? "active" : ""}" data-genre="${escapeHtml(genre)}" aria-pressed="${currentGenre === genre}">
+          ${escapeHtml(getGenreDisplayLabel(genre))}<span class="chip-count">${counts[genre] || 0}</span>
         </button>
       `).join("");
     }
@@ -2497,11 +2580,11 @@
       const adminPanel = document.getElementById("adminPanel");
       const emailLabel = document.getElementById("adminEmailLabel");
       if (currentUser) {
-        authBtn.textContent = "관리자 패널";
+        authBtn.textContent = isKoreanUI() ? "관리자 패널" : "Admin Panel";
         adminPanel.style.display = "block";
-        emailLabel.textContent = `로그인 계정: ${currentUser.email}`;
+        emailLabel.textContent = isKoreanUI() ? `로그인 계정: ${currentUser.email}` : `Signed in: ${currentUser.email}`;
       } else {
-        authBtn.textContent = "관리자 로그인";
+        authBtn.textContent = isKoreanUI() ? "관리자 로그인" : "Admin Login";
         adminPanel.style.display = "none";
         emailLabel.textContent = "";
       }
@@ -2597,18 +2680,22 @@
         });
 
       if (q || currentGenre !== "전체" || currentSort === "fav") {
-        countPill.textContent = `표시 ${list.length}개 / 전체 ${approvedGames.length}개`;
+        countPill.textContent = isKoreanUI()
+          ? `표시 ${list.length}개 / 전체 ${approvedGames.length}개`
+          : `Showing ${list.length} / ${approvedGames.length}`;
       } else {
-        countPill.textContent = `총 ${approvedGames.length}개 게임`;
+        countPill.textContent = isKoreanUI()
+          ? `총 ${approvedGames.length}개 게임`
+          : `${approvedGames.length} Games`;
       }
 
       if (!list.length) {
         if (currentSort === "fav" && !q && currentGenre === "전체") {
           grid.innerHTML = `
             <div class="empty-state">
-              <strong>아직 즐겨찾기한 게임이 없습니다</strong>
-              <div>게임 카드 우측 하단의 ☆ 버튼을 눌러 자주 하는 게임을 모아보세요.</div>
-              <button type="button" class="btn" data-action="show-all">전체 게임 보기</button>
+              <strong>${isKoreanUI() ? "아직 즐겨찾기한 게임이 없습니다" : "No favorite games yet"}</strong>
+              <div>${isKoreanUI() ? "게임 카드 우측 하단의 ☆ 버튼을 눌러 자주 하는 게임을 모아보세요." : "Tap the ☆ icon on any game card to save your favorites here."}</div>
+              <button type="button" class="btn" data-action="show-all">${isKoreanUI() ? "전체 게임 보기" : "Browse All Games"}</button>
             </div>
           `;
           renderPagination(0);
@@ -2618,15 +2705,15 @@
         grid.innerHTML = (q || currentGenre !== "전체" || currentSort === "fav")
           ? `
             <div class="empty-state">
-              <strong>조건에 맞는 게임이 없습니다</strong>
-              <div>다른 키워드나 장르를 선택해보세요.</div>
-              <button type="button" class="btn" data-action="clear-search">필터 초기화</button>
+              <strong>${isKoreanUI() ? "조건에 맞는 게임이 없습니다" : "No matching games found"}</strong>
+              <div>${isKoreanUI() ? "다른 키워드나 장르를 선택해보세요." : "Try a different search keyword or genre filter."}</div>
+              <button type="button" class="btn" data-action="clear-search">${isKoreanUI() ? "필터 초기화" : "Reset Filters"}</button>
             </div>
           `
           : `
             <div class="empty-state">
-              <strong>아직 등록된 게임이 없습니다</strong>
-              <div>상단의 '+ 게임 등록 요청' 버튼으로 첫 게임을 등록해보세요.</div>
+              <strong>${isKoreanUI() ? "아직 등록된 게임이 없습니다" : "No games listed yet"}</strong>
+              <div>${isKoreanUI() ? "상단의 '+ 게임 등록 요청' 버튼으로 첫 게임을 등록해보세요." : "Click '+ Submit Game' at the top to submit your web game."}</div>
             </div>
           `;
         renderPagination(0);
@@ -2646,24 +2733,27 @@
         const safeThumb = safeHttpUrl(game.thumbnail_url);
         const thumb = safeThumb ? escapeHtml(safeThumb) : fallbackThumb;
         const genre = getGameGenre(game);
+        const genreLabel = getGenreDisplayLabel(genre);
+        const loc = getLocalizedGameText(game);
         const device = getDeviceMeta(game);
         const isLiked = likedSet.has(String(game.id));
         const isFav = favSet.has(String(game.id));
         const likesCount = getEffectiveLikes(game);
+        const enLock = currentUiLang === "en" ? " notranslate" : "";
 
         let badgeClass = "rank-tag";
-        let badgeLabel = `#${globalIdx + 1} 인기`;
+        let badgeLabel = isKoreanUI() ? `#${globalIdx + 1} 인기` : `#${globalIdx + 1} Popular`;
         if (currentSort === "rank" && globalIdx < 3) {
           badgeClass = "rank-tag top";
         } else if (currentSort === "likes") {
           badgeClass = "rank-tag likes";
-          badgeLabel = `♥ #${globalIdx + 1} 추천`;
+          badgeLabel = isKoreanUI() ? `♥ #${globalIdx + 1} 추천` : `♥ #${globalIdx + 1} Top`;
         } else if (currentSort === "newest") {
           badgeClass = "rank-tag new";
           badgeLabel = "NEW";
         } else if (currentSort === "fav") {
           badgeClass = "rank-tag";
-          badgeLabel = "★ 즐겨찾기";
+          badgeLabel = isKoreanUI() ? "★ 즐겨찾기" : "★ Favorite";
         }
 
         const safePlayUrl = safeHttpUrl(game.play_url);
@@ -2677,28 +2767,28 @@
         return `
           <article class="card">
             <div class="thumb-wrap">
-              <span class="${badgeClass}">${badgeLabel}</span>
-              <span class="genre-tag">${escapeHtml(genre)}</span>
+              <span class="${badgeClass}${enLock}">${badgeLabel}</span>
+              <span class="genre-tag${enLock}">${escapeHtml(genreLabel)}</span>
               <button type="button" class="fav-btn ${isFav ? "active" : ""}" data-action="fav" data-id="${escapeHtml(game.id)}" aria-pressed="${isFav}" aria-label="${isFav ? "즐겨찾기 해제" : "즐겨찾기 추가"}" title="${isFav ? "즐겨찾기 해제" : "즐겨찾기 추가"}">${isFav ? "★" : "☆"}</button>
-              <img src="${thumb}" alt="${escapeHtml(game.title)}" loading="lazy" data-fallback="${escapeHtml(fallbackThumb)}" />
+              <img src="${thumb}" alt="${escapeHtml(loc.title)}" loading="lazy" data-fallback="${escapeHtml(fallbackThumb)}" />
             </div>
             <div class="card-body">
-              <h2 class="title">${escapeHtml(game.title)}</h2>
-              <p class="desc">${escapeHtml(game.description || "")}</p>
-              <div class="meta">
-                <span>플레이 ${(game.plays || 0).toLocaleString()}회 · 추천 ${likesCount.toLocaleString()}</span>
+              <h2 class="title${loc.nativeEn ? " notranslate" : ""}">${escapeHtml(loc.title)}</h2>
+              <p class="desc${loc.nativeEn ? " notranslate" : ""}">${escapeHtml(loc.desc)}</p>
+              <div class="meta${enLock}">
+                <span>${isKoreanUI() ? `플레이 ${(game.plays || 0).toLocaleString()}회 · 추천 ${likesCount.toLocaleString()}` : `${(game.plays || 0).toLocaleString()} Plays · ${likesCount.toLocaleString()} Likes`}</span>
                 <span class="device-badge ${device.cls}">${escapeHtml(device.label)}</span>
               </div>
               <div class="card-actions">
                 <div class="play-row">
-                  <button type="button" class="btn btn-primary btn-play" data-action="play" data-id="${escapeHtml(game.id)}" ${safePlayUrl ? "" : "disabled"}>
-                    ${safePlayUrl ? "게임 시작" : "링크 준비중"}
+                  <button type="button" class="btn btn-primary btn-play${enLock}" data-action="play" data-id="${escapeHtml(game.id)}" ${safePlayUrl ? "" : "disabled"}>
+                    ${safePlayUrl ? (isKoreanUI() ? "게임 시작" : "Play") : (isKoreanUI() ? "링크 준비중" : "Coming Soon")}
                   </button>
-                  <button type="button" class="btn btn-info" data-action="info" data-id="${escapeHtml(game.id)}" aria-label="게임 정보 보기">정보</button>
-                  <button type="button" class="btn btn-like ${isLiked ? "liked" : ""}" data-action="like" data-id="${escapeHtml(game.id)}" aria-pressed="${isLiked}" title="${isLiked ? "추천 취소" : "이 게임 추천"}">
+                  <button type="button" class="btn btn-info${enLock}" data-action="info" data-id="${escapeHtml(game.id)}" aria-label="${isKoreanUI() ? "게임 정보 보기" : "View game info"}">${isKoreanUI() ? "정보" : "Info"}</button>
+                  <button type="button" class="btn btn-like ${isLiked ? "liked" : ""}" data-action="like" data-id="${escapeHtml(game.id)}" aria-pressed="${isLiked}" title="${isLiked ? (isKoreanUI() ? "추천 취소" : "Unlike") : (isKoreanUI() ? "이 게임 추천" : "Like this game")}">
                     ${isLiked ? "♥" : "♡"} ${likesCount.toLocaleString()}
                   </button>
-                  <button type="button" class="btn btn-icon notranslate" data-action="share" data-id="${escapeHtml(game.id)}" aria-label="게임 링크 공유" title="게임 링크 공유">🔗</button>
+                  <button type="button" class="btn btn-icon notranslate" data-action="share" data-id="${escapeHtml(game.id)}" aria-label="${isKoreanUI() ? "게임 링크 공유" : "Share game link"}" title="${isKoreanUI() ? "게임 링크 공유" : "Share game link"}">🔗</button>
                 </div>
                 ${adminControls}
               </div>
@@ -2740,14 +2830,15 @@
         }
       }
 
+      const enLock = currentUiLang === "en" ? " notranslate" : "";
       bar.innerHTML = `
-        <button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""} aria-label="이전 페이지">이전</button>
+        <button type="button" class="page-btn${enLock}" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""} aria-label="${isKoreanUI() ? "이전 페이지" : "Previous page"}">${isKoreanUI() ? "이전" : "Prev"}</button>
         ${pages.map((p) => (
           p === "..."
             ? `<span class="page-ellipsis" aria-hidden="true">…</span>`
             : `<button type="button" class="page-btn ${p === currentPage ? "active" : ""}" data-page="${p}" ${p === currentPage ? 'aria-current="page"' : ""}>${p}</button>`
         )).join("")}
-        <button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""} aria-label="다음 페이지">다음</button>
+        <button type="button" class="page-btn${enLock}" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""} aria-label="${isKoreanUI() ? "다음 페이지" : "Next page"}">${isKoreanUI() ? "다음" : "Next"}</button>
       `;
     }
 
@@ -2821,25 +2912,30 @@
       const thumb = safeThumb ? escapeHtml(safeThumb) : fallback;
       const safePlayUrl = safeHttpUrl(game.play_url);
       const genre = getGameGenre(game);
-      const badgeLabel = isRandom ? "🎲 랜덤 추천" : "🔥 오늘의 한 판";
+      const genreLabel = getGenreDisplayLabel(genre);
+      const loc = getLocalizedGameText(game);
+      const enLock = currentUiLang === "en" ? " notranslate" : "";
+      const badgeLabel = isRandom
+        ? (isKoreanUI() ? "🎲 랜덤 추천" : "🎲 Random Pick")
+        : (isKoreanUI() ? "🔥 오늘의 한 판" : "🔥 Today's Pick");
 
       section.classList.add("show");
       section.innerHTML = `
-        <img class="today-pick-thumb" src="${thumb}" alt="${escapeHtml(game.title)}" data-fallback="${escapeHtml(fallback)}" />
+        <img class="today-pick-thumb" src="${thumb}" alt="${escapeHtml(loc.title)}" data-fallback="${escapeHtml(fallback)}" />
         <div class="today-pick-body">
           <div class="today-pick-badges">
-            <span class="today-pick-tag">${badgeLabel}</span>
-            <span class="today-pick-genre">${escapeHtml(genre)} · 플레이 ${(game.plays || 0).toLocaleString()}회</span>
+            <span class="today-pick-tag${enLock}">${badgeLabel}</span>
+            <span class="today-pick-genre${enLock}">${escapeHtml(genreLabel)} · ${isKoreanUI() ? `플레이 ${(game.plays || 0).toLocaleString()}회` : `${(game.plays || 0).toLocaleString()} Plays`}</span>
           </div>
-          <h2 class="today-pick-title">${escapeHtml(game.title)}</h2>
-          <p class="today-pick-desc">${escapeHtml(game.description || "설치 없이 바로 즐기는 무료 인디 웹게임")}</p>
+          <h2 class="today-pick-title${loc.nativeEn ? " notranslate" : ""}">${escapeHtml(loc.title)}</h2>
+          <p class="today-pick-desc${loc.nativeEn ? " notranslate" : ""}">${escapeHtml(loc.desc || (isKoreanUI() ? "설치 없이 바로 즐기는 무료 인디 웹게임" : "Free zero-install indie web game playable in your browser"))}</p>
         </div>
         <div class="today-pick-actions">
-          <button type="button" class="btn btn-primary btn-play" data-today-action="play" data-id="${escapeHtml(game.id)}" ${safePlayUrl ? "" : "disabled"}>
-            ${safePlayUrl ? "게임 시작" : "링크 준비중"}
+          <button type="button" class="btn btn-primary btn-play${enLock}" data-today-action="play" data-id="${escapeHtml(game.id)}" ${safePlayUrl ? "" : "disabled"}>
+            ${safePlayUrl ? (isKoreanUI() ? "게임 시작" : "Play") : (isKoreanUI() ? "링크 준비중" : "Coming Soon")}
           </button>
-          <button type="button" class="btn btn-info" data-today-action="info" data-id="${escapeHtml(game.id)}">정보</button>
-          <button type="button" class="btn" data-today-action="shuffle" title="다른 게임 뽑기"><span class="notranslate">🎲</span> 다른 게임</button>
+          <button type="button" class="btn btn-info${enLock}" data-today-action="info" data-id="${escapeHtml(game.id)}">${isKoreanUI() ? "정보" : "Info"}</button>
+          <button type="button" class="btn${enLock}" data-today-action="shuffle" title="${isKoreanUI() ? "다른 게임 뽑기" : "Pick another random game"}"><span class="notranslate">🎲</span> ${isKoreanUI() ? "다른 게임" : "Shuffle"}</button>
         </div>
       `;
       const img = section.querySelector("img[data-fallback]");
@@ -3049,34 +3145,37 @@
       const thumb = safeThumb ? escapeHtml(safeThumb) : fallback;
       const safePlayUrl = safeHttpUrl(game.play_url);
       const genre = getGameGenre(game);
+      const genreLabel = getGenreDisplayLabel(genre);
+      const loc = getLocalizedGameText(game);
+      const enLock = currentUiLang === "en" ? " notranslate" : "";
       const device = getDeviceMeta(game);
       const isLiked = getLikedSet().has(String(game.id));
       const isFav = getFavSet().has(String(game.id));
       const likesCount = getEffectiveLikes(game);
 
       body.innerHTML = `
-        <img class="info-modal-thumb" src="${thumb}" alt="${escapeHtml(game.title)}" data-fallback="${escapeHtml(fallback)}" />
-        <div class="info-modal-badges">
-          <span class="info-modal-badge">${escapeHtml(genre)}</span>
+        <img class="info-modal-thumb" src="${thumb}" alt="${escapeHtml(loc.title)}" data-fallback="${escapeHtml(fallback)}" />
+        <div class="info-modal-badges${enLock}">
+          <span class="info-modal-badge">${escapeHtml(genreLabel)}</span>
           <span class="device-badge ${device.cls}">${escapeHtml(device.label)}</span>
         </div>
-        <h3 id="infoModalTitle" style="margin:0;">${escapeHtml(game.title)}</h3>
-        <p class="info-modal-desc">${escapeHtml(game.description || "설명이 아직 등록되지 않았습니다.")}</p>
-        <div class="info-modal-meta">
-          <span>플레이 ${(game.plays || 0).toLocaleString()}회 · 추천 ${likesCount.toLocaleString()}</span>
-          ${game.creator_name ? `<span>제작: ${escapeHtml(game.creator_name)}</span>` : ""}
+        <h3 id="infoModalTitle" class="${loc.nativeEn ? "notranslate" : ""}" style="margin:0;">${escapeHtml(loc.title)}</h3>
+        <p class="info-modal-desc${loc.nativeEn ? " notranslate" : ""}">${escapeHtml(loc.desc || (isKoreanUI() ? "설명이 아직 등록되지 않았습니다." : "No description available yet."))}</p>
+        <div class="info-modal-meta${enLock}">
+          <span>${isKoreanUI() ? `플레이 ${(game.plays || 0).toLocaleString()}회 · 추천 ${likesCount.toLocaleString()}` : `${(game.plays || 0).toLocaleString()} Plays · ${likesCount.toLocaleString()} Likes`}</span>
+          ${game.creator_name ? `<span>${isKoreanUI() ? "제작:" : "By:"} ${escapeHtml(game.creator_name)}</span>` : ""}
         </div>
-        <div class="info-modal-actions">
+        <div class="info-modal-actions${enLock}">
           <button type="button" class="btn btn-primary btn-play" data-info-action="play" data-id="${escapeHtml(game.id)}" ${safePlayUrl ? "" : "disabled"}>
-            ${safePlayUrl ? "게임 시작" : "링크 준비중"}
+            ${safePlayUrl ? (isKoreanUI() ? "게임 시작" : "Play") : (isKoreanUI() ? "링크 준비중" : "Coming Soon")}
           </button>
           <button type="button" class="btn btn-like ${isLiked ? "liked" : ""}" data-info-action="like" data-id="${escapeHtml(game.id)}">
             ${isLiked ? "♥" : "♡"} ${likesCount.toLocaleString()}
           </button>
           <button type="button" class="btn" data-info-action="fav" data-id="${escapeHtml(game.id)}">
-            ${isFav ? "★ 즐겨찾기됨" : "☆ 즐겨찾기"}
+            ${isFav ? (isKoreanUI() ? "★ 즐겨찾기됨" : "★ Favorited") : (isKoreanUI() ? "☆ 즐겨찾기" : "☆ Favorite")}
           </button>
-          <button type="button" class="btn" data-info-action="share" data-id="${escapeHtml(game.id)}">🔗 공유</button>
+          <button type="button" class="btn" data-info-action="share" data-id="${escapeHtml(game.id)}">🔗 ${isKoreanUI() ? "공유" : "Share"}</button>
         </div>
       `;
       const img = body.querySelector("img[data-fallback]");
@@ -3950,12 +4049,16 @@
       installAppBtn.style.display = "inline-flex";
       if (isKnownInstalled) {
         installAppBtn.classList.remove("btn-success");
-        installAppBtn.innerHTML = `<span class="notranslate">✓</span> 앱 설치됨`;
-        installAppBtn.title = "이미 설치된 앱입니다";
+        installAppBtn.innerHTML = isKoreanUI()
+          ? `<span class="notranslate">✓</span> 앱 설치됨`
+          : `<span class="notranslate">✓</span> <span class="notranslate">Installed</span>`;
+        installAppBtn.title = isKoreanUI() ? "이미 설치된 앱입니다" : "App already installed";
       } else {
         installAppBtn.classList.add("btn-success");
-        installAppBtn.innerHTML = `<span class="notranslate">📲</span> 앱 설치`;
-        installAppBtn.title = "앱으로 설치";
+        installAppBtn.innerHTML = isKoreanUI()
+          ? `<span class="notranslate">📲</span> 앱 설치`
+          : `<span class="notranslate">📲</span> <span class="notranslate">Install App</span>`;
+        installAppBtn.title = isKoreanUI() ? "앱으로 설치" : "Install as App";
       }
       updateInstallBannerVisibility();
     }
@@ -4045,22 +4148,7 @@
       showBanner("오락실 앱이 설치되었습니다!", "success");
     });
 
-    // 구글 자동번역 연동
-    const LANG_PREF_KEY = "wg_portal_lang_pref_v1";
-    const SUPPORTED_LANGS = ["ko", "en", "ja", "zh-CN", "es", "fr", "de", "pt", "vi", "th", "id", "ru"];
-
-    function detectPreferredLang() {
-      try {
-        const saved = localStorage.getItem(LANG_PREF_KEY);
-        if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
-      } catch {}
-      const nav = (navigator.language || "ko").toLowerCase();
-      if (nav.startsWith("ko")) return "ko";
-      if (nav.startsWith("zh")) return "zh-CN";
-      const base = nav.split("-")[0];
-      return SUPPORTED_LANGS.includes(base) ? base : "en";
-    }
-
+    // 다국어 네이티브 UI + 구글 자동번역 연동 (v2.0.5)
     function setGoogTransCookie(lang) {
       const value = lang === "ko" ? "/ko/ko" : `/ko/${lang}`;
       const expires = lang === "ko" ? "expires=Thu, 01 Jan 1970 00:00:00 GMT;" : "";
@@ -4086,6 +4174,93 @@
 
     const KAKAO_OPENCHAT_URL = "https://open.kakao.com/o/psWGpP1i";
     const TELEGRAM_GROUP_URL = "https://t.me/oraksil_arcade";
+
+    function applyNativeLocale(lang) {
+      currentUiLang = lang;
+      const isKo = lang === "ko";
+      const isEn = lang === "en";
+      document.documentElement.lang = lang;
+      document.title = isKo
+        ? "오락실 - 무료 인디 웹게임 허브"
+        : "Oraksil Arcade - Free Indie Web Game Hub";
+
+      const setText = (id, koText, enText, lockEn = true) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = isKo ? koText : enText;
+        if (lockEn) el.classList.toggle("notranslate", isEn);
+      };
+
+      const brandTitle = document.getElementById("brandTitle");
+      if (brandTitle) brandTitle.textContent = isKo ? "오락실" : "Oraksil Arcade";
+      const footerBrand = document.getElementById("footerBrandName");
+      if (footerBrand) footerBrand.textContent = isKo ? "오락실" : "Oraksil Arcade";
+      const footerCopy = document.getElementById("footerCopyright");
+      if (footerCopy) footerCopy.textContent = isKo ? "© 2026 오락실" : "© 2026 Oraksil Arcade";
+      setText("footerTagline", "설치 없이 바로 즐기는 인디 웹게임 허브", "Instant-Play Free Indie Web Game Hub");
+
+      const shareBtn = document.getElementById("shareSiteBtn");
+      if (shareBtn) {
+        shareBtn.innerHTML = isKo
+          ? `<span class="notranslate">🔗</span> 공유`
+          : `<span class="notranslate">🔗</span> Share`;
+        shareBtn.classList.toggle("notranslate", isEn);
+      }
+      setText("openSubmitBtn", "+ 게임 등록 요청", "+ Submit Game");
+      setText("mobileMenuBtn", "☰ 메뉴", "☰ Menu");
+      setText("recentPlaysTitle", "최근 플레이", "Recently Played");
+      setText("clearRecentBtn", "기록 지우기", "Clear");
+      setText("drawerTitle", "내 서랍 (개인 게임 런처)", "My Drawer (Personal Launcher)");
+      setText("drawerDesc", "이 기기에만 저장돼요. 자주 하는 외부 웹게임이나 사이트를 직접 추가해 보세요.", "Saved locally on this device. Pin your favorite web games here.");
+      setText("openCustomGameBtn", "+ 내 게임 추가", "+ Add Game");
+      setText("installBannerTitle", "오락실 앱으로 설치", "Install Oraksil Arcade");
+      setText("installBannerDesc", "주소창 없이 풀스크린으로 빠르게 즐겨요", "Play fullscreen instantly without the browser bar");
+      setText("installBannerBtn", "설치", "Install");
+
+      const searchEl = document.getElementById("searchInput");
+      if (searchEl) {
+        searchEl.placeholder = isKo ? "게임 이름·설명 검색..." : "Search games by title or description...";
+        searchEl.setAttribute("aria-label", isKo ? "게임 검색" : "Search games");
+      }
+
+      const tabLabels = {
+        rank: isKo ? "실시간 순위" : "Live Ranking",
+        likes: isKo ? "추천순" : "Most Liked",
+        newest: isKo ? "새로 등록된 게임" : "New Releases",
+        fav: isKo ? "★ 즐겨찾기" : "★ Favorites"
+      };
+      document.querySelectorAll(".tab[data-sort]").forEach((btn) => {
+        const key = btn.dataset.sort;
+        if (tabLabels[key]) {
+          btn.textContent = tabLabels[key];
+          btn.classList.toggle("notranslate", isEn);
+        }
+      });
+
+      const bottomLabels = {
+        rank: isKo ? "순위" : "Rank",
+        likes: isKo ? "추천" : "Top",
+        newest: isKo ? "신작" : "New",
+        fav: isKo ? "내 서랍" : "Drawer"
+      };
+      document.querySelectorAll(".bottom-nav-btn[data-bottom-sort]").forEach((btn) => {
+        const key = btn.dataset.bottomSort;
+        const spans = btn.querySelectorAll("span");
+        const labelSpan = spans[spans.length - 1];
+        if (labelSpan && bottomLabels[key]) {
+          labelSpan.textContent = bottomLabels[key];
+          labelSpan.classList.toggle("notranslate", isEn);
+        }
+      });
+
+      markInstallBtnState(isKnownInstalled);
+      updateAuthUI();
+      updateCommunityLinks(lang);
+      if (approvedGames.length && !isLoadingGames) {
+        renderGenreBar();
+        renderGames();
+      }
+    }
 
     function updateCommunityLinks(lang) {
       const isKorean = lang === "ko";
@@ -4118,8 +4293,14 @@
           headerBtn.className = "btn btn-telegram notranslate";
           headerBtn.innerHTML = `✈️ Telegram`;
         }
-        if (barTitle) barTitle.textContent = "✈️ Oraksil Arcade Global (Telegram)";
-        if (barDesc) barDesc.textContent = "Game reviews, bug reports, new releases, and indie dev chat";
+        if (barTitle) {
+          barTitle.textContent = "✈️ Oraksil Arcade Global (Telegram)";
+          barTitle.classList.toggle("notranslate", lang === "en");
+        }
+        if (barDesc) {
+          barDesc.textContent = "Game reviews, bug reports, new releases, and indie dev chat";
+          barDesc.classList.toggle("notranslate", lang === "en");
+        }
         if (barBtn) {
           barBtn.href = TELEGRAM_GROUP_URL;
           barBtn.className = "btn btn-telegram notranslate";
@@ -4128,27 +4309,39 @@
         if (footerLink) {
           footerLink.href = TELEGRAM_GROUP_URL;
           footerLink.textContent = "Community · Bug Report (Telegram)";
+          footerLink.classList.toggle("notranslate", lang === "en");
         }
       }
     }
 
     const langSwitcher = document.getElementById("langSwitcher");
-    const initialLang = detectPreferredLang();
-    updateCommunityLinks(initialLang);
+    const initialLang = currentUiLang;
+    applyNativeLocale(initialLang);
     if (langSwitcher) {
       langSwitcher.value = initialLang;
       langSwitcher.addEventListener("change", (e) => {
         const target = e.target.value;
-        updateCommunityLinks(target);
         try {
           localStorage.setItem(LANG_PREF_KEY, target);
         } catch {}
         setGoogTransCookie(target);
         if (target === "ko") {
-          location.reload();
+          const url = new URL(location.href);
+          if (url.searchParams.has("lang")) {
+            url.searchParams.delete("lang");
+            location.href = url.toString();
+          } else {
+            location.reload();
+          }
           return;
         }
-        applyGoogleTranslate(target);
+        applyNativeLocale(target);
+        if (target !== "en") {
+          applyGoogleTranslate(target);
+        } else {
+          // 영문 모드에서는 네이티브 영문 UI + 영문 미매핑 신작만 번역 보강
+          applyGoogleTranslate("en");
+        }
       });
     }
 
@@ -4170,7 +4363,7 @@
           applyGoogleTranslate(initialLang);
         }
       } catch {
-        // 번역 위젯 로드 실패 시에도 기본 한국어 화면 유지
+        // 번역 위젯 로드 실패 시에도 네이티브 UI 유지
       }
     };
   </script>
