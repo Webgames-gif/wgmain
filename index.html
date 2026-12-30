@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 오락실 v2.0.5 -->
+<!-- 오락실 v2.0.6 -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -2015,7 +2015,7 @@
       <div class="footer-links">
         <a id="footerCommunityLink" href="https://open.kakao.com/o/psWGpP1i" target="_blank" rel="noopener noreferrer">문의 · 버그 제보 (오픈채팅)</a>
         <span id="footerCopyright" class="notranslate">© 2026 오락실</span>
-        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v2.0.5</span>
+        <span id="appVersionLabel" style="opacity:0.65;" class="notranslate">v2.0.6</span>
       </div>
     </div>
   </footer>
@@ -2214,7 +2214,7 @@
 
   <script>
     // 운영 설정
-    const PORTAL_VERSION = "v2.0.5";
+    const PORTAL_VERSION = "v2.0.6";
     const SUPABASE_URL = "https://srlqsqgryudkcnujisek.supabase.co";
     const SUPABASE_KEY = "sb_publishable_JKTOMDWCgjEBtT51xUL1Ww_0bypYP6A";
     const SHOW_AD_SLOTS = false; // 광고 코드를 붙인 뒤 true로 변경하세요.
@@ -2253,7 +2253,9 @@
       { match: "아르카나 대열", title: "Arcana Formation Roguelite", desc: "16-bit pixel roguelite auto-battler with 4 commanders, tactical focus-fire commands, and 15-wave bosses." },
       { match: "아르카나 암시장", title: "Arcana Black Market: Walter's Ledger", desc: "16-bit pixel survival trading roguelite with smuggling, rumor checks, and pirate raids over 30 days." },
       { match: "여드름 짜기", title: "Pimple Popping Care ASMR", desc: "Relaxing 3D casual healing game with 100 stages — no download or signup required." },
-      { match: "고양이의 반란", title: "Cat Rebellion: Mouse Heist", desc: "2D physics slingshot destruction game set in a neon night alley — reclaim stolen tuna cans from mice." }
+      { match: "고양이의 반란", title: "Cat Rebellion: Mouse Heist", desc: "2D physics slingshot destruction game set in a neon night alley — reclaim stolen tuna cans from mice." },
+      { match: "포위 작전", title: "Operation Encircle: Phantom Thief Chase", desc: "Turn-based tactical pursuit puzzle — corner the phantom thief before they escape the city grid." },
+      { match: "냥곰 알까기 체스", title: "Nyang-Gom Flick Chess", desc: "Physics flicking board game blending classic chess pieces with cozy cat & bear arcade action." }
     ];
 
     function detectPreferredLang() {
@@ -3190,6 +3192,17 @@
     }
 
     let currentPlayerUrl = "";
+    let playerHistoryActive = false;
+    let isClosingPlayerFromPop = false;
+    const INPUT_MODAL_IDS = new Set(["submitModal", "customGameModal", "authModal"]);
+
+    function isMobileDevice() {
+      try {
+        return window.matchMedia("(max-width: 900px)").matches || window.matchMedia("(pointer: coarse)").matches;
+      } catch {
+        return window.innerWidth <= 900;
+      }
+    }
 
     function openInAppPlayer(url, title) {
       const overlay = document.getElementById("appPlayerOverlay");
@@ -3200,13 +3213,23 @@
         return;
       }
       currentPlayerUrl = url;
-      if (titleEl) titleEl.textContent = title || "게임";
+      if (titleEl) titleEl.textContent = title || (isKoreanUI() ? "게임" : "Game");
+      const closeBtn = document.getElementById("appPlayerCloseBtn");
+      const extBtn = document.getElementById("appPlayerExternalBtn");
+      if (closeBtn) closeBtn.textContent = isKoreanUI() ? "← 목록" : "← List";
+      if (extBtn) extBtn.textContent = isKoreanUI() ? "↗ 새 창" : "↗ New Tab";
       frame.src = url;
       overlay.classList.add("open");
       document.body.style.overflow = "hidden";
+      if (!playerHistoryActive) {
+        try {
+          history.pushState({ wgOverlay: "player" }, "", location.href);
+          playerHistoryActive = true;
+        } catch {}
+      }
     }
 
-    function closeInAppPlayer() {
+    function closeInAppPlayer(fromPopState = false) {
       const overlay = document.getElementById("appPlayerOverlay");
       const frame = document.getElementById("appPlayerFrame");
       if (!overlay || !overlay.classList.contains("open")) return;
@@ -3214,10 +3237,37 @@
       if (frame) frame.src = "about:blank";
       currentPlayerUrl = "";
       document.body.style.overflow = "";
+      if (fromPopState) {
+        playerHistoryActive = false;
+      } else if (playerHistoryActive) {
+        playerHistoryActive = false;
+        isClosingPlayerFromPop = true;
+        try {
+          history.back();
+        } catch {
+          isClosingPlayerFromPop = false;
+        }
+      }
     }
 
+    window.addEventListener("popstate", () => {
+      if (isClosingPlayerFromPop) {
+        isClosingPlayerFromPop = false;
+        return;
+      }
+      const overlay = document.getElementById("appPlayerOverlay");
+      if (overlay && overlay.classList.contains("open")) {
+        closeInAppPlayer(true);
+        return;
+      }
+      const openModals = Array.from(document.querySelectorAll(".modal-backdrop.open"));
+      if (openModals.length) {
+        openModals.forEach((m) => m.classList.remove("open"));
+      }
+    });
+
     function launchGameUrl(url, title) {
-      if (typeof isStandaloneApp !== "undefined" && isStandaloneApp) {
+      if ((typeof isStandaloneApp !== "undefined" && isStandaloneApp) || isMobileDevice()) {
         openInAppPlayer(url, title);
       } else {
         window.open(url, "_blank", "noopener,noreferrer");
@@ -3547,19 +3597,25 @@
     });
 
     // 모달 닫기 (버튼, 배경 클릭, ESC)
+    // 입력 폼 모달(submitModal, customGameModal, authModal)은 모바일에서 빈 곳 터치 시 입력 내용 유실 방지를 위해 배경 클릭으로 닫지 않음
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.addEventListener("click", () => closeModal(btn.dataset.close));
     });
 
     document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
       backdrop.addEventListener("click", (e) => {
-        if (e.target === backdrop) backdrop.classList.remove("open");
+        if (e.target !== backdrop) return;
+        if (INPUT_MODAL_IDS.has(backdrop.id)) return;
+        backdrop.classList.remove("open");
       });
     });
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
+        document.querySelectorAll(".modal-backdrop.open").forEach((m) => {
+          if (INPUT_MODAL_IDS.has(m.id)) return;
+          m.classList.remove("open");
+        });
       }
     });
 
@@ -3951,12 +4007,12 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    document.getElementById("appPlayerCloseBtn")?.addEventListener("click", closeInAppPlayer);
+    document.getElementById("appPlayerCloseBtn")?.addEventListener("click", () => closeInAppPlayer(false));
     document.getElementById("appPlayerExternalBtn")?.addEventListener("click", () => {
       if (currentPlayerUrl) window.open(currentPlayerUrl, "_blank", "noopener,noreferrer");
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeInAppPlayer();
+      if (e.key === "Escape") closeInAppPlayer(false);
     });
 
     const scrollTopBtn = document.getElementById("scrollTopBtn");
