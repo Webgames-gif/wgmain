@@ -67,6 +67,8 @@ export default async function handler(req, res) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escTitle}</title>
   <meta name="description" content="${escDesc}" />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="${escRedirect}" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="오락실" />
   <meta property="og:title" content="${escTitle}" />
